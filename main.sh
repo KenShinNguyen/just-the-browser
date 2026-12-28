@@ -1,266 +1,216 @@
 #!/bin/bash
-
-# Allow alternate base URL as first command-line argument, for testing and development
-if [ -z "$1" ]; then
-    BASEURL="https://raw.githubusercontent.com/corbindavenport/just-the-browser/main"
-else
-    BASEURL="$1"
-fi
-
+# Keep compatible with Bash 3.2 on macOS.
+DEFAULT_URL="https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/da2666895a89e767bb50918edcfeea31c216f2cd"
+BASEURL="${1:-$DEFAULT_URL}"
 OS=$(uname)
-MICROSOFT_EDGE_MAC_CONFIG="$BASEURL/edge/edge.mobileconfig"
-GOOGLE_CHROME_MAC_CONFIG="$BASEURL/chrome/chrome.mobileconfig"
-FIREFOX_MAC_CONFIG="$BASEURL/firefox/firefox.mobileconfig"
-FIREFOX_SETTINGS="$BASEURL/firefox/policies.json"
-CHROME_SETTINGS="$BASEURL/chrome/managed_policies.json"
-BRAVE_SETTINGS="$BASEURL/brave/managed_policies.json"
-BRAVE_MAC_CONFIG="$BASEURL/brave/brave.mobileconfig"
 
-# Generate a temporary directory on macOS instead of broken default $TMPDIR
-if [ "$OS" = "Darwin" ]; then
-    TMPDIR=`mktemp -d`
-fi
+# BEGIN policy hashes
+_expected_hash() {
+    case "$1" in
+        brave/brave.mobileconfig) echo b71947efda3f553b7a23806337eeae001e76ff9442e9ed2449168fe115a23300 ;;
+        brave/managed_policies.json) echo 10c180b056dcc56d8061a3b068b6a4b2278b47b95398181379d251ec65a53a00 ;;
+        chrome/chrome.mobileconfig) echo c629a451906847421078038214d2fd952bc9218f046b0971282da0a47d21d451 ;;
+        chrome/managed_policies.json) echo e5c7d1ecac4e1ae403fed3c36da3bc28c6d57302686b22880dd3c6db6c343560 ;;
+        chromium/chromium.mobileconfig) echo 165395d526c4527f3851628a7fc14a7ec24f336effc7f5b6c0d9c3658a3b52fe ;;
+        chromium/managed_policies.json) echo 5c6ef25b0f05c2a802a53d78294c677a9b908d0c8d7f2f39a111da4d2f3f80de ;;
+        edge/edge.mobileconfig) echo fcb4a3c3ea160678eeca07b76ac500fbf454edcedbff8f50f0a33803c0b02bb2 ;;
+        firefox/firefox.mobileconfig) echo 7b1bdb6fdb22109422128ef0097c0f044ec0f94b133af71fa321280df0481f78 ;;
+        firefox/policies.json) echo 39ae53e146ff44de85fe91dfec89f32c8310310fd08cfecfeba6b8469d616c7e ;;
+        *) return 1 ;;
+    esac
+}
+# END policy hashes
 
-# Get command to run as root
-SUDO=$(which sudo)
-DOAS=$(which doas)
-if [[ -f "${SUDO}" && -x "${SUDO}" ]]; then
-    AS_ROOT="${SUDO}"
-elif [[ -f "${DOAS}" && -x "${DOAS}" ]]; then
-    AS_ROOT="${DOAS}"
-else
-    echo "No option to run as root, your system does not have sudo or doas installed."
-    exit 1
-fi
-
-# Confirm that root access is available
-_confirm_root() {
-    if [ "$EUID" != 0 ]; then
-        echo "Root access is required for this step."
-        "${AS_ROOT}" echo "Root access granted." || { echo "Exiting."; exit 1; }
-    fi
+_confirm() {
+    local answer
+    read -r -p "$1 [y/N] " answer || return 1
+    case "$answer" in
+        [yY]|[yY][eE][sS]) return 0 ;;
+        *) return 1 ;;
+    esac
 }
 
-# Remove Firefox JSON file on macOS if it exists, so it does not conflict with the .mobileconfig file
-# Previous versions of Just the Browser used the JSON method
-_legacy_cleanup() {
-    if [ "$OS" = "Darwin" ] && [ -e "/Applications/Firefox.app/Contents/Resources/distribution/policies.json" ]; then
-        echo "Previous Firefox policies.json file found, deleting..."
-        _confirm_root
-        "${AS_ROOT}" rm "/Applications/Firefox.app/Contents/Resources/distribution/policies.json" || { read -p "Remove failed! Press Enter/Return to continue."; return; }
-    fi
-}
-
-# Render initial interface for all pages
-_show_header() {
-    clear
-    echo -e "\nJust the Browser ($OS)\n========\n"
-}
-
-# Install Google Chrome settings
-_install_chrome() {
-    _show_header
-    echo "Downloading configuration, please wait..."
-    if [ "$OS" = "Darwin" ]; then
-        # Download and open configuration file
-        curl -Lfs -o "$TMPDIR/chrome.mobileconfig" "$GOOGLE_CHROME_MAC_CONFIG" || { read -p "Download failed! Press Enter/Return to continue."; return; }
-        open "$TMPDIR/chrome.mobileconfig"
-        open -b "com.apple.systempreferences"
-        # Prompt user to accept file
-        echo -e "\nIn the System Settings application, navigate to General > Device Management, then open Google Chrome settings and click the Install button.\n\nIn older macOS versions with System Preferences, this is in the Profiles section.\n"
-        read -p "Press Enter/Return to continue."
+# Only system policy writes need privilege. Downloads always run as the caller.
+_run() {
+    if [ "$scope" = user ] || [ "$EUID" = 0 ]; then
+        "$@"
+    elif command -v sudo >/dev/null; then
+        sudo "$@"
+    elif command -v doas >/dev/null; then
+        doas "$@"
     else
-        _confirm_root
-        "${AS_ROOT}" mkdir -p "/etc/opt/chrome/policies/managed"
-        "${AS_ROOT}" curl -Lfs -o "/etc/opt/chrome/policies/managed/managed_policies.json" "$CHROME_SETTINGS" || { read -p "Download failed! Press Enter/Return to continue."; return; }
-        read -p "Installed Chrome settings. Press Enter/Return to continue."
+        echo "System policies require sudo or doas." >&2
+        return 1
     fi
 }
 
-# Remove Google Chrome settings
-_uninstall_chrome() {
-    _show_header
-    if [ "$OS" = "Darwin" ]; then
-        open -b "com.apple.systempreferences"
-        echo -e "\nIn the System Settings application, navigate to General > Device Management, then select 'Google Chrome settings' and click the remove (-) button.\n\nIn older macOS versions with System Preferences, this is in the Profiles section.\n"
-        read -p "Press Enter/Return to continue."
+_digest() {
+    local result
+    if command -v sha256sum >/dev/null; then
+        result=$(sha256sum < "$1") || return 1
     else
-        _confirm_root
-        "${AS_ROOT}" rm "/etc/opt/chrome/policies/managed/managed_policies.json" || { read -p "Remove failed! Press Enter/Return to continue."; return; }
-        read -p "Removed Chrome settings. Press Enter/Return to continue."
+        result=$(shasum -a 256 < "$1") || return 1
+    fi
+    printf '%s\n' "${result%% *}"
+}
+
+_download() {
+    local path=$1 dest=$2 hash
+    curl -q -fsSL --connect-timeout 15 --max-time 90 -o "$dest" -- "$BASEURL/$path" || return 1
+    [ -s "$dest" ] || return 1
+    if [ "$BASEURL" = "$DEFAULT_URL" ]; then
+        hash=$(_expected_hash "$path") || return 1
+        [ "$(_digest "$dest")" = "$hash" ] || { echo "Checksum mismatch for $path."; return 1; }
     fi
 }
 
-# Install Chromium settings
-_install_chromium() {
-    _show_header
-    echo "Downloading configuration, please wait..."
-    _confirm_root
-    # Install to /etc/chromium-browser/policies/managed for Ubuntu and related distributions
-    "${AS_ROOT}" mkdir -p "/etc/chromium-browser/policies/managed"
-    "${AS_ROOT}" curl -Lfs -o "/etc/chromium-browser/policies/managed/managed_policies.json" "$CHROME_SETTINGS" || { read -p "Download failed! Press Enter/Return to continue."; return; }
-    # Install to /etc/chromium/policies/managed for other distributions
-    "${AS_ROOT}" mkdir -p "/etc/chromium/policies/managed"
-    "${AS_ROOT}" curl -Lfs -o "/etc/chromium/policies/managed/managed_policies.json" "$CHROME_SETTINGS" || { read -p "Download failed! Press Enter/Return to continue."; return; }
-    # Completed
-    read -p "Installed Chromium settings. Press Enter/Return to continue."
-}
-
-# Remove Google Chrome settings
-_uninstall_chromium() {
-    _show_header
-    _confirm_root
-    # Uninstall from /etc/chromium-browser/policies/managed for Ubuntu and related distributions
-    if [ -e "/etc/chromium-browser/policies/managed/managed_policies.json" ]; then
-        "${AS_ROOT}" rm "/etc/chromium-browser/policies/managed/managed_policies.json" || { read -p "Remove failed! Press Enter/Return to continue."; return; }
-    fi
-    # Uninstall from /etc/chromium/policies/managed for other distributions
-    if [ -e "/etc/chromium/policies/managed/managed_policies.json" ]; then
-        "${AS_ROOT}" rm "/etc/chromium/policies/managed/managed_policies.json" || { read -p "Remove failed! Press Enter/Return to continue."; return; }
-    fi
-    read -p "Removed Chromium settings. Press Enter/Return to continue."
-}
-
-# Install Chromium settings for Flatpak
-_install_chromium_flatpak() {
-    _show_header
-    FLATPAK_ARCH=$(flatpak --default-arch)
-    FLATPAK_PATH="$HOME/.local/share/flatpak/extension/org.chromium.Chromium.Extension.just-the-browser/$FLATPAK_ARCH/1/policies/managed"
-    mkdir -p "$FLATPAK_PATH"
-    curl -Lfs -o "$FLATPAK_PATH/managed_policies.json" "$CHROME_SETTINGS" || { read -p "Download failed! Press Enter/Return to continue."; return; }
-    read -p "Installed Chromium settings. Press Enter/Return to continue."
-}
-
-# Remove Chromium settings for Flatpak
-_uninstall_chromium_flatpak() {
-    _show_header
-    FLATPAK_ARCH=$(flatpak --default-arch)
-    FLATPAK_PATH="$HOME/.local/share/flatpak/extension/org.chromium.Chromium.Extension.just-the-browser/$FLATPAK_ARCH/1/policies/managed"
-    rm "$FLATPAK_PATH/managed_policies.json" || { read -p "Remove failed! Press Enter/Return to continue."; return; }
-    read -p "Removed Chromium settings. Press Enter/Return to continue."
-}
-
-# Install Microsoft Edge settings
-_install_edge() {
-    _show_header
-    echo "Downloading configuration, please wait..."
-    # Download and open configuration file
-    curl -Lfs -o "$TMPDIR/edge.mobileconfig" "$MICROSOFT_EDGE_MAC_CONFIG" || { read -p "Download failed! Press Enter/Return to continue."; return; }
-    open "$TMPDIR/edge.mobileconfig"
-    open -b "com.apple.systempreferences"
-    # Prompt user to accept file
-    echo -e "\nIn the System Settings application, navigate to General > Device Management, then open Microsoft Edge settings and click the Install button.\n\nIn older macOS versions with System Preferences, this is in the Profiles section.\n"
-    read -p "Press Enter/Return to continue."
-}
-
-# Remove Microsoft Edge settings
-_uninstall_edge() {
-    _show_header
-    open -b "com.apple.systempreferences"
-    echo -e "\nIn the System Settings application, navigate to General > Device Management, then select 'Microsoft Edge settings' and click the remove (-) button.\n\nIn older macOS versions with System Preferences, this is in the Profiles section.\n"
-    read -p "Press Enter/Return to continue."
-}
-
-# Install Firefox settings
-_install_firefox() {
-    _show_header
-    _legacy_cleanup
-    echo "Downloading configuration, please wait..."
-    if [ "$OS" = "Darwin" ]; then
-        # Download and open configuration file
-        curl -Lfs -o "$TMPDIR/firefox.mobileconfig" "$FIREFOX_MAC_CONFIG" || { read -p "Download failed! Press Enter/Return to continue."; return; }
-        open "$TMPDIR/firefox.mobileconfig"
-        open -b "com.apple.systempreferences"
-        # Prompt user to accept file
-        echo -e "\nIn the System Settings application, navigate to General > Device Management, then open 'Mozilla Firefox settings' and click the Install button.\n\nIn older macOS versions with System Preferences, this is in the Profiles section.\n"
-        read -p "Press Enter/Return to continue."
+# Linux state records the installed bytes, independent of the current release.
+# Validate the original backup too. Never treat a matching filename as ownership.
+_check_state() {
+    local target=$1 state="$1.jtb-state" backup="$1.jtb-backup" version installed original
+    [ -f "$state" ] && [ ! -L "$state" ] || return 1
+    read -r version installed original < "$state" || return 1
+    [ "$version" = v1 ] && [ -n "$installed" ] && [ -n "$original" ] || return 1
+    [ -f "$target" ] && [ ! -L "$target" ] && [ "$(_digest "$target")" = "$installed" ] || return 1
+    if [ "$original" = "-" ]; then
+        [ ! -e "$backup" ] && [ ! -L "$backup" ]
     else
-        _confirm_root
-        "${AS_ROOT}" mkdir -p "/etc/firefox/policies/"
-        "${AS_ROOT}" curl -Lfs -o "/etc/firefox/policies/policies.json" "$FIREFOX_SETTINGS" || { read -p "Download failed! Press Enter/Return to continue."; return; }
-        read -p "Updated Firefox settings. Press Enter/Return to continue."
+        [ -f "$backup" ] && [ ! -L "$backup" ] && [ "$(_digest "$backup")" = "$original" ]
     fi
 }
 
-# Remove Firefox settings
-_uninstall_firefox() {
-    _show_header
-    _legacy_cleanup
-    if [ "$OS" = "Darwin" ]; then
-        open -b "com.apple.systempreferences"
-        echo -e "\nIn the System Settings application, navigate to General > Device Management, then select 'Mozilla Firefox settings' and click the remove (-) button.\n\nIn older macOS versions with System Preferences, this is in the Profiles section.\n"
-        read -p "Press Enter/Return to continue."
+_replace_file() {
+    local dir stage
+    dir=$(dirname "$2") || return 1
+    stage=$(_run mktemp "$dir/.jtb.XXXXXXXX") || return 1
+    if ! _run install -m 0644 -- "$1" "$stage" || ! _run mv -fT -- "$stage" "$2"; then
+        _run rm -f -- "$stage"
+        return 1
+    fi
+}
+
+_write_policy() {
+    local source=$1 target=$2 state="$2.jtb-state" backup="$2.jtb-backup" hash original=-
+    hash=$(_digest "$source") || return 1
+    if [ -L "$target" ] || { [ -e "$target" ] && [ ! -f "$target" ]; }; then
+        echo "Refusing to replace $target."
+        return 1
+    fi
+    if [ -e "$state" ] || [ -L "$state" ]; then
+        _check_state "$target" || { echo "Changed policy, state or backup at $target. Preserving all files."; return 1; }
+        if cmp -s "$source" "$target"; then
+            echo "Already up to date: $target"
+            return 0
+        fi
+    elif [ -e "$backup" ] || [ -L "$backup" ]; then
+        echo "Untracked backup at $backup. Review it manually."
+        return 1
+    elif [ -f "$target" ]; then
+        _confirm "Back up $target to $backup and replace the original?" || return 1
+        _run cp -p -- "$target" "$backup" || return 1
+    fi
+    if [ -f "$backup" ]; then original=$(_digest "$backup") || return 1; fi
+    printf 'v1 %s %s\n' "$hash" "$original" > "$workdir/version" || return 1
+    _run mkdir -p -- "$(dirname "$target")" || return 1
+    _replace_file "$source" "$target" || return 1
+    _replace_file "$workdir/version" "$state" || { echo "Could not record version. Review $target manually."; return 1; }
+    echo "Installed $target"
+}
+
+_remove_policy() {
+    local target=$1 state="$1.jtb-state" backup="$1.jtb-backup"
+    _check_state "$target" || { echo "Untracked or changed file at $target. Review it manually."; return 1; }
+    if [ -f "$backup" ]; then
+        _confirm "Restore $backup over $target?" || return 1
+        _run mv -fT -- "$backup" "$target" || return 1
+        echo "Restored $target"
     else
-         _confirm_root
-        "${AS_ROOT}" rm "/etc/firefox/policies/policies.json" || { read -p "Remove failed! Press Enter/Return to continue."; return; }
-        read -p "Removed Firefox settings. Press Enter/Return to continue.";
+        _confirm "Remove $target?" || return 1
+        _run rm -- "$target" || return 1
+        echo "Removed $target"
     fi
+    _run rm -- "$state" || return 1
 }
 
-# Install Firefox settings for Flatpak
-_install_firefox_flatpak() {
-    _show_header
-    FLATPAK_ARCH=$(flatpak --default-arch)
-    FLATPAK_PATH="$HOME/.local/share/flatpak/extension/org.mozilla.firefox.systemconfig/$FLATPAK_ARCH/stable/policies"
-    mkdir -p "$FLATPAK_PATH"
-    curl -Lfs -o "$FLATPAK_PATH/policies.json" "$FIREFOX_SETTINGS" || { read -p "Download failed! Press Enter/Return to continue."; return; }
-    read -p "Installed Firefox settings. Press Enter/Return to continue."
-}
-
-# Remove Firefox settings for Flatpak
-_uninstall_firefox_flatpak() {
-    _show_header
-    FLATPAK_ARCH=$(flatpak --default-arch)
-    FLATPAK_PATH="$HOME/.local/share/flatpak/extension/org.mozilla.firefox.systemconfig/$FLATPAK_ARCH/stable/policies"
-    rm "$FLATPAK_PATH/policies.json" || { read -p "Remove failed! Press Enter/Return to continue."; return; }
-    read -p "Removed Firefox settings. Press Enter/Return to continue."
-}
-
-# Install Brave settings
-_install_brave() {
-    _show_header
-    echo "Downloading configuration, please wait..."
-    if [ "$OS" = "Darwin" ]; then
-        # Download and open configuration file
-        curl -Lfs -o "$TMPDIR/brave.mobileconfig" "$BRAVE_MAC_CONFIG" || { read -p "Download failed! Press Enter/Return to continue."; return; }
-        open "$TMPDIR/brave.mobileconfig"
-        open -b "com.apple.systempreferences"
-        # Prompt user to accept file
-        echo -e "\nIn the System Settings application, navigate to General > Device Management, then open Brave settings and click the Install button.\n\nIn older macOS versions with System Preferences, this is in the Profiles section.\n"
-        read -p "Press Enter/Return to continue."
+_mac_profile() {
+    local action=$1 browser=$2 label=$3 profile="$workdir/$2.mobileconfig"
+    if [ "$browser" = firefox ] && [ -e /Applications/Firefox.app/Contents/Resources/distribution/policies.json ]; then
+        echo "Existing Firefox distribution/policies.json left untouched. Check it for conflicting settings."
+    fi
+    if [ "$action" = install ]; then
+        _download "$browser/$browser.mobileconfig" "$profile" || return 1
+        plutil -lint "$profile" >/dev/null && open "$profile" || return 1
+        echo "Review and install '$label settings' in System Settings > General > Device Management."
     else
-        _confirm_root
-        "${AS_ROOT}" mkdir -p "/etc/brave/policies/managed"
-        "${AS_ROOT}" curl -Lfs -o "/etc/brave/policies/managed/managed_policies.json" "$BRAVE_SETTINGS" || { read -p "Download failed! Press Enter/Return to continue."; return; }
-        read -p "Installed Brave settings. Press Enter/Return to continue."
+        echo "Select '$label settings' in System Settings > General > Device Management and click remove (-)."
     fi
+    echo "On macOS 12 or earlier, use System Preferences > Profiles."
+    open -b com.apple.systempreferences
 }
 
-# Remove Brave settings
-_uninstall_brave() {
-    _show_header
-    if [ "$OS" = "Darwin" ]; then
-        open -b "com.apple.systempreferences"
-        echo -e "\nIn the System Settings application, navigate to General > Device Management, then select 'Brave settings' and click the remove (-) button.\n\nIn older macOS versions with System Preferences, this is in the Profiles section.\n"
-        read -p "Press Enter/Return to continue."
+_apply() {
+    local action=$1 label=$2 browser path arch target scope=system
+    local -a targets
+    case "$label" in
+        "Google Chrome") browser=chrome ;;
+        Chromium*) browser=chromium ;;
+        "Mozilla Firefox"*) browser=firefox ;;
+        "Microsoft Edge") browser=edge ;;
+        Brave) browser=brave ;;
+        *) return 1 ;;
+    esac
+    if [ "$browser" = brave ] && [ "$action" = install ]; then
+        echo "Brave Origin covers most of these settings. This profile also changes DNS and default browser policies."
+        _confirm "Apply these Brave settings?" || return 0
+    fi
+    if [ "$OS" = Darwin ]; then
+        _mac_profile "$action" "$browser" "$label"
+        return
+    fi
+    if [ "$browser" = firefox ]; then
+        path=firefox/policies.json
     else
-        _confirm_root
-        "${AS_ROOT}" rm "/etc/brave/policies/managed/managed_policies.json" || { read -p "Remove failed! Press Enter/Return to continue."; return; }
-        read -p "Removed Brave settings. Press Enter/Return to continue."
+        path="$browser/managed_policies.json"
     fi
-}
-
-# Open URL in default browser
-_show_url() {
-    if [ "$OS" = "Darwin" ]; then
-        open "$1"
+    case "$label" in
+        "Google Chrome") targets=(/etc/opt/chrome/policies/managed/managed_policies.json) ;;
+        Chromium) targets=(/etc/chromium-browser/policies/managed/managed_policies.json /etc/chromium/policies/managed/managed_policies.json) ;;
+        Brave) targets=(/etc/brave/policies/managed/managed_policies.json) ;;
+        "Mozilla Firefox") targets=(/etc/firefox/policies/policies.json) ;;
+        *Flatpak)
+            scope=user
+            arch=$(flatpak --default-arch) || return 1
+            if [ "$browser" = chromium ]; then
+                targets=("$HOME/.local/share/flatpak/extension/org.chromium.Chromium.Extension.just-the-browser/$arch/1/policies/managed/managed_policies.json")
+            else
+                targets=("$HOME/.local/share/flatpak/extension/org.mozilla.firefox.systemconfig/$arch/stable/policies/policies.json")
+            fi ;;
+        *) return 1 ;;
+    esac
+    if [ "$action" = install ]; then
+        if [ -n "${local_file:-}" ]; then
+            cp -- "$local_file" "$workdir/policy.json" || return 1
+            python3 -c 'import json,sys
+with open(sys.argv[1]) as f:
+    data = json.load(f)
+if not isinstance(data, dict) or not data or (sys.argv[2] == "firefox") != ("policies" in data):
+    sys.exit("Unexpected policy format")' "$workdir/policy.json" "$browser" || return 1
+        else
+            _download "$path" "$workdir/policy.json" || return 1
+        fi
+        for target in "${targets[@]}"; do
+            _write_policy "$workdir/policy.json" "$target" || return 1
+        done
     else
-        xdg-open "$1"
+        for target in "${targets[@]}"; do
+            [ -e "$target" ] || { echo "No file at $target"; continue; }
+            _remove_policy "$target" || return 1
+        done
     fi
 }
 
-# Main menu selection
-_main() {
+
+_menu() {
     # Create list for menu options
     declare -a options=()
     # Google Chrome without settings applied
@@ -275,6 +225,9 @@ _main() {
     elif [ "$OS" = "Linux" ] && [ -e "/etc/opt/chrome/policies/managed/managed_policies.json" ]; then
         options+=("Google Chrome: Remove settings")
     fi
+    if [ "$OS" = Darwin ]; then
+        options+=("Chromium: Update settings" "Chromium: Remove settings")
+    fi
     # Chromium without settings applied
     if [ "$OS" = "Linux" ] && { [ -x "$(command -v chromium-browser)" ] || [ -x "$(command -v chromium)" ]; }; then
         options+=("Chromium: Update settings")
@@ -286,7 +239,7 @@ _main() {
         options+=("Chromium: Remove settings")
     fi
     # Chromium Flatpak
-    if [ "$OS" = "Linux" ] && [ -x "$(command -v flatpak)" ] && flatpak list | grep -q "org.chromium.Chromium"; then
+    if [ "$OS" = "Linux" ] && [ -x "$(command -v flatpak)" ] && flatpak list --app --columns=application | grep -Fxq "org.chromium.Chromium"; then
         options+=("Chromium Flatpak: Update settings")
         options+=("Chromium Flatpak: Remove settings")
     fi
@@ -308,7 +261,7 @@ _main() {
         options+=("Mozilla Firefox: Remove settings")
     fi
     # Firefox Flatpak
-    if [ "$OS" = "Linux" ] && [ -x "$(command -v flatpak)" ] && flatpak list | grep -q "org.mozilla.firefox"; then
+    if [ "$OS" = "Linux" ] && [ -x "$(command -v flatpak)" ] && flatpak list --app --columns=application | grep -Fxq "org.mozilla.firefox"; then
         options+=("Firefox Flatpak: Update settings")
         options+=("Firefox Flatpak: Remove settings")
     fi
@@ -326,45 +279,50 @@ _main() {
     fi
     # Add exit option
     options+=("Exit")
-    # Show main menu
-    _show_header
-    echo -e "Select an option by typing the number, then pressing Return/Enter on your keyboard to confirm.\n\nYou will need to restart your browser for changes to take effect.\n"
+    echo "Just the Browser ($OS)"
+    echo "Choose a number. Restart the browser after changing settings."
     select choice in "${options[@]}"; do
-        if [ "$choice" = "Google Chrome: Update settings" ]; then
-            _install_chrome
-        elif [ "$choice" = "Google Chrome: Remove settings" ]; then
-            _uninstall_chrome
-        elif [ "$choice" = "Chromium: Update settings" ]; then
-            _install_chromium
-        elif [ "$choice" = "Chromium: Remove settings" ]; then
-            _uninstall_chromium
-        elif [ "$choice" = "Chromium Flatpak: Update settings" ]; then
-            _install_chromium_flatpak
-        elif [ "$choice" = "Chromium Flatpak: Remove settings" ]; then
-            _uninstall_chromium_flatpak
-        elif [ "$choice" = "Microsoft Edge: Update settings" ]; then
-            _install_edge
-        elif [ "$choice" = "Microsoft Edge: Remove settings" ]; then
-            _uninstall_edge
-        elif [ "$choice" = "Mozilla Firefox: Update settings" ]; then
-            _install_firefox
-        elif [ "$choice" = "Mozilla Firefox: Remove settings" ]; then
-            _uninstall_firefox
-        elif [ "$choice" = "Firefox Flatpak: Update settings" ]; then
-            _install_firefox_flatpak
-        elif [ "$choice" = "Firefox Flatpak: Remove settings" ]; then
-            _uninstall_firefox_flatpak
-        elif [ "$choice" = "Brave: Update settings" ]; then
-            _install_brave
-        elif [ "$choice" = "Brave: Remove settings" ]; then
-            _uninstall_brave
-        elif [ "$choice" = "Exit" ]; then
-            _show_url "https://justthebrowser.com/support/"
-            exit 0
-        else
-            read -p "Invalid option. Press Enter/Return to continue.";
-        fi
+        case "$choice" in
+            Exit) return 0 ;;
+            *": Update settings") action=install ;;
+            *": Remove settings") action=remove ;;
+            *) echo "Invalid option."; continue ;;
+        esac
+        _apply "$action" "${choice%:*}" || echo "Action stopped. Check the messages above."
+        read -r -p "Press Enter/Return to continue." || return 0
+        return 0
+    done
+    choice=Exit
+}
+
+_main() {
+    local choice="" action local_file="" label
+    workdir=$(mktemp -d "${TMPDIR:-/tmp}/jtb.XXXXXXXX") || return 1
+    trap 'rm -f -- "$workdir"/{policy.json,version,chromium.mobileconfig,chrome.mobileconfig,edge.mobileconfig,firefox.mobileconfig,brave.mobileconfig}; rmdir -- "$workdir"' EXIT
+    if [ "$BASEURL" = --install ]; then
+        [ "$OS" = Linux ] && [ "$#" = 3 ] || { echo "Usage on Linux: bash main.sh --install browser file.json"; return 1; }
+        case "$2" in
+            chromium) label=Chromium ;;
+            chrome) label="Google Chrome" ;;
+            brave) label=Brave ;;
+            firefox) label="Mozilla Firefox" ;;
+            chromium-flatpak) label="Chromium Flatpak" ;;
+            firefox-flatpak) label="Mozilla Firefox Flatpak" ;;
+            *) echo "Unsupported target: $2"; return 1 ;;
+        esac
+        local_file=$3
+        [ -s "$local_file" ] && [ -f "$local_file" ] || return 1
+        _confirm "Apply trusted local file $local_file to $label?" || return 0
+        _apply install "$label"
+        return
+    fi
+    if [ "$BASEURL" != "$DEFAULT_URL" ]; then
+        echo "Custom source $BASEURL bypasses release checksums."
+        _confirm "Trust this source?" || return 0
+    fi
+    while [ "$choice" != Exit ]; do
+        _menu
     done
 }
 
-_main
+_main "$@"

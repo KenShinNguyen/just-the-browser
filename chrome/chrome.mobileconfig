@@ -5,7 +5,6 @@
 	<key>PayloadContent</key>
 	<array>
 		<dict>
-			<!-- Configuration definitions -->
 			<key>PayloadDisplayName</key>
 			<string>Google Chrome settings</string>
 			<key>PayloadIdentifier</key>
@@ -18,13 +17,17 @@
 			<string>56526d41-6728-4fcf-a19d-51fbe5803159</string>
 			<key>PayloadVersion</key>
 			<integer>1</integer>
+			<key>DefaultBrowserSettingEnabled</key>
+			<false/>
+			<key>GenAILocalFoundationalModelSettings</key>
+			<integer>1</integer>
+			<key>BuiltInDnsClientEnabled</key>
+			<false/>
+			<key>DevToolsGenAiSettings</key>
+			<integer>2</integer>
 			<key>AIModeSettings</key>
 			<integer>1</integer>
-			<key>CreateThemesSettings</key>
-			<integer>2</integer>
 			<key>GeminiSettings</key>
-			<integer>1</integer>
-			<key>GenAILocalFoundationalModelSettings</key>
 			<integer>1</integer>
 			<key>HelpMeWriteSettings</key>
 			<integer>2</integer>
@@ -32,30 +35,26 @@
 			<integer>2</integer>
 			<key>TabCompareSettings</key>
 			<integer>2</integer>
-			<key>BuiltInDnsClientEnabled</key>
-			<false />
-			<key>DefaultBrowserSettingEnabled</key>
-			<false />
-			<key>DevToolsGenAiSettings</key>
-			<integer>2</integer>
-			<key>SearchContentSharingSettings</key>
-			<integer>1</integer>
 			<key>HelpMeReadSettings</key>
 			<integer>2</integer>
-			<key>AutofillPredictionSettings</key>
-			<integer>2</integer>
-			<key>ChromeSuggestionsSettings</key>
-			<integer>1</integer>
 			<key>FindsSettings</key>
 			<integer>2</integer>
 			<key>ThirdPartyAiChatSettings</key>
 			<integer>1</integer>
-			<key>ShoppingListEnabled</key>
-			<false />
-			<key>PromotionsEnabled</key>
-			<false />
+			<key>CreateThemesSettings</key>
+			<integer>2</integer>
+			<key>AutofillPredictionSettings</key>
+			<integer>2</integer>
 			<key>TryOnYouSettings</key>
 			<integer>2</integer>
+			<key>ChromeSuggestionsSettings</key>
+			<integer>1</integer>
+			<key>ShoppingListEnabled</key>
+			<false/>
+			<key>PromotionsEnabled</key>
+			<false/>
+			<key>SearchContentSharingSettings</key>
+			<integer>1</integer>
 		</dict>
 	</array>
 	<key>PayloadDisplayName</key>

@@ -5,7 +5,6 @@
 	<key>PayloadContent</key>
 	<array>
 		<dict>
-			<!-- Configuration definitions -->
 			<key>PayloadDisplayName</key>
 			<string>Brave Browser settings</string>
 			<key>PayloadIdentifier</key>
@@ -17,29 +16,29 @@
 			<key>PayloadUUID</key>
 			<string>11100B41-35B2-4185-B8FD-89F6A9E073A3</string>
 			<key>PayloadVersion</key>
-			<true/>
+			<integer>1</integer>
+			<key>DefaultBrowserSettingEnabled</key>
+			<false/>
 			<key>GenAILocalFoundationalModelSettings</key>
 			<integer>1</integer>
 			<key>BuiltInDnsClientEnabled</key>
-			<false />
-			<key>DefaultBrowserSettingEnabled</key>
-			<false />
+			<false/>
 			<key>DevToolsGenAiSettings</key>
 			<integer>2</integer>
 			<key>BraveAIChatEnabled</key>
 			<false/>
 			<key>BraveNewsDisabled</key>
 			<true/>
-			<key>BraveP3AEnabled</key>
-			<false/>
 			<key>BraveRewardsDisabled</key>
 			<true/>
-			<key>BraveStatsPingEnabled</key>
-			<false/>
 			<key>BraveWalletDisabled</key>
 			<true/>
 			<key>BraveTalkDisabled</key>
 			<true/>
+			<key>BraveP3AEnabled</key>
+			<false/>
+			<key>BraveStatsPingEnabled</key>
+			<false/>
 			<key>BraveWebDiscoveryEnabled</key>
 			<false/>
 		</dict>

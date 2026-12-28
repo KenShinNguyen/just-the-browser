@@ -1,0 +1,37 @@
+name: Policy checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+      - run: python3 tests/platforms.py
+      - run: python3 jtb.py generate --check
+      - run: python3 -m unittest discover -s tests
+      - run: bash -n main.sh && bash tests/installer.sh
+      - run: npm ci --ignore-scripts && npm run bundle
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: ./tests/installer.ps1
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: /bin/bash -n main.sh && plutil -lint */*.mobileconfig

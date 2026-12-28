@@ -1,0 +1,118 @@
+{
+  "chrome": {
+    "PayloadContent": [
+      {
+        "PayloadDisplayName": "Google Chrome settings",
+        "PayloadIdentifier": "com.justthebrowser.chromesettings",
+        "PayloadOrganization": "justthebrowser.com",
+        "PayloadType": "com.google.Chrome",
+        "PayloadUUID": "56526d41-6728-4fcf-a19d-51fbe5803159",
+        "PayloadVersion": 1
+      }
+    ],
+    "PayloadDisplayName": "Google Chrome settings",
+    "PayloadIdentifier": "com.justthebrowser.chromesettings",
+    "PayloadOrganization": "justthebrowser.com",
+    "PayloadScope": "User",
+    "PayloadType": "Configuration",
+    "PayloadUUID": "1e1cf7d3-04f2-4251-bac3-6e2020fa4e46",
+    "PayloadVersion": 1
+  },
+  "edge": {
+    "PayloadContent": [
+      {
+        "PayloadDisplayName": "Edge",
+        "PayloadIdentifier": "com.justthebrowser.edge",
+        "PayloadOrganization": "justthebrowser.com",
+        "PayloadType": "com.microsoft.Edge",
+        "PayloadUUID": "a89c8b94-3fe5-47bc-a8a3-c7b6ca9eeb1e",
+        "PayloadVersion": 1
+      },
+      {
+        "PayloadDisplayName": "Edge Beta",
+        "PayloadIdentifier": "com.justthebrowser.edgebeta",
+        "PayloadOrganization": "justthebrowser.com",
+        "PayloadType": "com.microsoft.edgemac.Beta",
+        "PayloadUUID": "ed14c384-088e-435c-b00b-8525d360eb8f",
+        "PayloadVersion": 1
+      },
+      {
+        "PayloadDisplayName": "Edge Dev",
+        "PayloadIdentifier": "com.justthebrowser.edgedev",
+        "PayloadOrganization": "justthebrowser.com",
+        "PayloadType": "com.microsoft.edgemac.Dev",
+        "PayloadUUID": "9ce7f563-34dd-44db-91b6-439c868b083d",
+        "PayloadVersion": 1
+      },
+      {
+        "PayloadDisplayName": "Edge Canary",
+        "PayloadIdentifier": "com.justthebrowser.edgecanary",
+        "PayloadOrganization": "justthebrowser.com",
+        "PayloadType": "com.microsoft.edgemac.Canary",
+        "PayloadUUID": "240cd808-4156-4fdc-b027-0c8507ebc9ca",
+        "PayloadVersion": 1
+      }
+    ],
+    "PayloadDisplayName": "Microsoft Edge settings",
+    "PayloadIdentifier": "com.justthebrowser.edgesettings",
+    "PayloadOrganization": "justthebrowser.com",
+    "PayloadScope": "User",
+    "PayloadType": "Configuration",
+    "PayloadUUID": "2e55f8fe-9986-480d-8bc1-e219dc884901",
+    "PayloadVersion": 1
+  },
+  "brave": {
+    "PayloadContent": [
+      {
+        "PayloadDisplayName": "Brave Browser settings",
+        "PayloadIdentifier": "com.justthebrowser.bravesettings",
+        "PayloadOrganization": "justthebrowser.com",
+        "PayloadType": "com.brave.Browser",
+        "PayloadUUID": "11100B41-35B2-4185-B8FD-89F6A9E073A3",
+        "PayloadVersion": 1
+      }
+    ],
+    "PayloadDisplayName": "Brave settings",
+    "PayloadIdentifier": "com.justthebrowser.brave",
+    "PayloadOrganization": "justthebrowser.com",
+    "PayloadScope": "User",
+    "PayloadType": "Configuration",
+    "PayloadUUID": "C6A03082-9813-4FB3-889A-23CE80877075",
+    "PayloadVersion": 1
+  },
+  "firefox": {
+    "PayloadContent": [
+      {
+        "PayloadDisplayName": "Firefox, Firefox ESR, Firefox Beta",
+        "PayloadIdentifier": "com.justthebrowser.firefox",
+        "PayloadOrganization": "justthebrowser.com",
+        "PayloadType": "org.mozilla.firefox",
+        "PayloadUUID": "526bb570-5804-4c2e-8f78-70c249bf71b7",
+        "PayloadVersion": 1
+      },
+      {
+        "PayloadDisplayName": "Firefox Developer Edition",
+        "PayloadIdentifier": "com.justthebrowser.firefoxdeveloperedition",
+        "PayloadOrganization": "justthebrowser.com",
+        "PayloadType": "org.mozilla.firefoxdeveloperedition",
+        "PayloadUUID": "062a3987-9783-4cd2-a163-9437c8c8c2c1",
+        "PayloadVersion": 1
+      },
+      {
+        "PayloadDisplayName": "Firefox Nightly",
+        "PayloadIdentifier": "com.justthebrowser.firefoxnightly",
+        "PayloadOrganization": "justthebrowser.com",
+        "PayloadType": "org.mozilla.nightly",
+        "PayloadUUID": "cd119332-f0a9-4468-acfd-5595bfcb64e3",
+        "PayloadVersion": 1
+      }
+    ],
+    "PayloadDisplayName": "Mozilla Firefox settings",
+    "PayloadIdentifier": "com.justthebrowser.firefoxsettings",
+    "PayloadOrganization": "justthebrowser.com",
+    "PayloadScope": "User",
+    "PayloadType": "Configuration",
+    "PayloadUUID": "ed43a93b-1a83-4268-b80f-943801b5fa3a",
+    "PayloadVersion": 1
+  }
+}

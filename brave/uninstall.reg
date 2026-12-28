@@ -1,5 +1,15 @@
 Windows Registry Editor Version 5.00
 
-[-HKEY_LOCAL_MACHINE\Software\Policies\BraveSoftware\Brave]
-
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserBrave]
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\BraveSoftware\Brave]
+"DefaultBrowserSettingEnabled"=-
+"GenAILocalFoundationalModelSettings"=-
+"BuiltInDnsClientEnabled"=-
+"DevToolsGenAiSettings"=-
+"BraveAIChatEnabled"=-
+"BraveNewsDisabled"=-
+"BraveRewardsDisabled"=-
+"BraveWalletDisabled"=-
+"BraveTalkDisabled"=-
+"BraveP3AEnabled"=-
+"BraveStatsPingEnabled"=-
+"BraveWebDiscoveryEnabled"=-

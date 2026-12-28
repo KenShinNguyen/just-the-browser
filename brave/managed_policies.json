@@ -1,14 +1,14 @@
 {
+  "DefaultBrowserSettingEnabled": false,
   "GenAILocalFoundationalModelSettings": 1,
   "BuiltInDnsClientEnabled": false,
-  "DefaultBrowserSettingEnabled": false,
   "DevToolsGenAiSettings": 2,
-  "BraveWalletDisabled": true,
-  "BraveP3AEnabled": false,
+  "BraveAIChatEnabled": false,
+  "BraveNewsDisabled": true,
   "BraveRewardsDisabled": true,
+  "BraveWalletDisabled": true,
+  "BraveTalkDisabled": true,
+  "BraveP3AEnabled": false,
   "BraveStatsPingEnabled": false,
-  "BraveAIChatEnabled" : false,
-  "BraveNewsDisabled" : true,
-  "BraveTalkDisabled" : true,
   "BraveWebDiscoveryEnabled": false
 }

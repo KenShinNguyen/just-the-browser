@@ -8,11 +8,32 @@ This project includes configuration files for popular web browsers, documentatio
 
 ## Install script
 
-The setup script can install the configuration files in a few clicks. You can also follow the manual guides for [Google Chrome](/chrome), [Microsoft Edge](/edge), [Firefox](/firefox), and [Brave](/brave). If you don't like running scripts with administrator/root access, or the script does not work, use the guides instead.
+**Using Chromium or a Chromium fork?** Start with the [shared profile and offline audit](chromium/README.md). Choose your browser's own target when available. Use `--shared` to leave out vendor features.
+
+```sh
+python3 jtb.py audit chromium
+python3 jtb.py dry-run chrome --shared --preset no-ai
+python3 jtb.py export chromium --preset privacy --out my-profile
+```
+
+Run these commands from a downloaded checkout with Python 3.9 or later. The audit and preview only read settings. Export creates files for review. Available presets include `minimal`, `privacy`, `no-ai`, `custom` and `full`.
+
+**Already using Brave Origin?** You can usually skip the Brave profile. [Compare the settings](brave/README.md) before installing. You can configure other browsers separately.
+
+**Before installing**, back up any existing browser policies. Directly importing a Windows registry file bypasses automatic backup. Use the PowerShell installer for reversible changes. Avoid running the installer on a managed device.
+
+The installers verify downloaded policies against SHA-256 checksums embedded in the scripts. Review the scripts before running them. This check does not authenticate the scripts themselves.
+
+- **Linux and Flatpak** — The script asks before saving an existing file with the `.jtb-backup` suffix. It records the installed and original checksums in `.jtb-state` so updates preserve the first backup. Removal checks both files before restoring. Keep these files together. Older untracked installations require manual review.
+- **Windows** — Use `audit` or `dry-run` without elevation. Run `install` and `restore` as administrator. The script records previous values and types under `HKLM\SOFTWARE\JustTheBrowser\Backups`. Restore before changing profiles. Restoration stops on conflicting edits. Unsupported value types are preserved and installation stops.
+- **Windows and macOS** — The installer leaves any Firefox `distribution/policies.json` in place. Check older files for conflicting settings.
+- **Brave** — Press Enter at the confirmation prompt to skip the full profile.
+
+The setup script can install the configuration files in a few clicks. You can also follow the manual guides for [Google Chrome](chrome/README.md), [Microsoft Edge](edge/README.md), [Firefox](firefox/README.md), and [Brave](brave/README.md). If you don't like running scripts with administrator/root access, or the script does not work, use the guides instead.
 
 **Windows:** Search for "Windows PowerShell" in the Start Menu, right-click it, and select the "Run as administrator" option. Next, copy the below command, paste it into the window (`Ctrl+V`), and press the Enter/Return key:
 ```
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/corbindavenport/just-the-browser/main/main.ps1")))
+& ([scriptblock]::Create((irm -UseBasicParsing "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/main/main.ps1")))
 ```
 If you are on older versions of Windows, you may need to run this command first:
 ```
@@ -22,13 +43,32 @@ If you are on older versions of Windows, you may need to run this command first:
 **Mac and Linux:** Search for the Terminal in your applications list and open it. Next, copy the below command, paste it into the window (`Ctrl+V` or `Cmd+V`), and press the Enter/Return key:
 
 ```
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/corbindavenport/just-the-browser/main/main.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/main/main.sh)"
 ```
 
 
 ## Documentation and config files
 
 See the [Google Chrome](chrome/README.md), [Microsoft Edge](edge/README.md), [Mozilla Firefox](firefox/README.md), and [Brave](brave/README.md) documentation pages for manual installation instructions, and explanations for each setting. The browser directories also contain the configuration files, which are either JSON files, [Windows Registry .reg](https://en.wikipedia.org/wiki/Windows_Registry#.REG_files) files for Windows, or [Profile Manager .mobileconfig](https://support.apple.com/guide/profile-manager/distribute-profiles-manually-pmdbd71ebc9/mac) files for macOS.
+
+## Maintaining this fork
+
+Run these checks from the repository root. The installer tests use temporary files, a disposable HKCU subtree on Windows, and simulated browser actions.
+
+```sh
+npm test
+python3 jtb.py generate --check
+python3 -m unittest discover -s tests
+python3 tests/platforms.py
+bash tests/installer.sh  # Linux
+pwsh -NoProfile -File tests/installer.ps1
+```
+
+Use `npm start` to preview the website.
+
+The installer scripts and manual downloads use a fixed configuration commit from this fork. Edit policy values in `policies/catalog.json` and macOS metadata in `policies/profiles.json`. Run `python3 jtb.py generate`, commit the generated files, run `npm run refresh:hashes`, then update the raw configuration URLs in both installers and the browser guides to that commit. Keep that commit reachable when merging. The quick-start commands use the scripts on `main`.
+
+The [upstream workflow](.github/workflows/upstream.yml) checks corbindavenport/main every Monday at 04:17 UTC and supports manual runs. It opens one review PR into this fork when upstream has new commits. It never merges automatically. GitHub Actions needs permission to create PRs under Settings → Actions → General → Workflow permissions. Review upstream changes in the catalog and rerun generation before merging.
 
 ## Website
 
@@ -45,7 +85,7 @@ The site is compiled and deployed with the `eleventy_build.yml` GitHub Action.
 
 ## Subscribe to updates
 
-You can subscribe to the RSS/Atom releases feed to know when the configuration files, documentation, and scripts are updated:
+You can subscribe to the upstream RSS/Atom releases feed to know when the configuration files, documentation, and scripts are updated:
 
 ```
 https://github.com/corbindavenport/just-the-browser/releases.atom
