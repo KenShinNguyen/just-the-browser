@@ -17,7 +17,7 @@ You can check which policies are applied in Firefox by navigating to the `about:
 
 To remove the custom configuration, follow the same steps with the [registry file for uninstallation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/950e4dd84fcac594fea2cfcf00fff4df60a66d8d/firefox/uninstall.reg). This removes the policy values named in the installation file, including any that have since been changed. It leaves unrelated values and subkeys in place. Export existing policies before installing if you need to restore earlier values.
 
-If the custom settings are still active, you may have used the JSON file method for installation. Find your Firefox installation directory, such as `C:\Program Files\Mozilla Firefox`, and check if it contains a "distribution" directory. If there is a `policies.json` file in the distribution directory, delete it.
+If the custom settings are still active, you may have used the JSON file method for installation. Find your Firefox installation directory, such as `C:\Program Files\Mozilla Firefox`, and check if it contains a "distribution" directory. If you find `policies.json`, check who created it. Back it up and move it out of that directory only if you recognize it as your old installation.
 
 ### macOS installation
 
@@ -30,13 +30,11 @@ The macOS configuration file applies to all versions of Firefox. This includes F
 
 To remove the custom configuration, open the Device Management settings (or Profiles pane) again, select the 'Mozilla Firefox settings' configuration, and then click the remove (-) button.
 
-If there is no Firefox item in the Device Management settings, you may have the older JSON file created by older versions of Just the Browser. You can delete the JSON file by opening your Terminal app (`Command+Spacebar` and type "terminal") and pasting this command:
+Older installations may use `/Applications/Firefox.app/Contents/Resources/distribution/policies.json`. Inspect it first. Back it up and move it out of the distribution directory only if you recognize it as your old installation. Restart Firefox and check `about:policies` again.
 
-```shell
-sudo rm "/Applications/Firefox.app/Contents/Resources/distribution/policies.json"
-```
+### Before changing Linux policies
 
-If you install Just the Browser again in the future, it will use the newer mobileconfig method.
+If you used the script, use its removal option to restore any `.jtb-backup` file. For manual setup, back up existing files before copying and only delete files you installed yourself.
 
 ### Linux installation for Firefox Flatpak
 

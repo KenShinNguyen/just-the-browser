@@ -6,7 +6,7 @@ permalink: "index.html"
 
 Just the Browser helps you remove AI features, telemetry data reporting, sponsored content, product integrations, and other annoyances from desktop web browsers. The goal is to give you "just the browser" and nothing else, using hidden settings in web browsers intended for companies and other organizations.
 
-This project includes configuration files for popular web browsers, documentation for installing and modifying them, and easy installation scripts. Everything is [open-source on GitHub](https://github.com/corbindavenport/just-the-browser).
+This project includes configuration files for popular web browsers, documentation for installing and modifying them, and easy installation scripts. See [this fork](https://github.com/KenShinNguyen/just-the-browser) and [the upstream project](https://github.com/corbindavenport/just-the-browser).
 
 <img alt="Just the Browser script on Windows and Mac" src="media/screen.png" />
 
@@ -16,11 +16,17 @@ This project includes configuration files for popular web browsers, documentatio
 
 **Before installing**, back up any existing browser policies. The Windows registry files remove listed values without restoring previous data. Avoid running the installer on a managed device.
 
+The installers verify downloaded policies against SHA-256 checksums embedded in the scripts. Review the scripts before running them. This check does not authenticate the scripts themselves.
+
+- **Linux and Flatpak** — When a file differs, the installer asks before saving the original alongside it with a `.jtb-backup` suffix. Removal can restore that backup. If the installed file has changed since this release, review it manually. The installer will leave it in place.
+- **Windows and macOS** — The installer leaves any Firefox `distribution/policies.json` in place. Check older files for conflicting settings.
+- **Brave** — Press Enter at the confirmation prompt to skip the full profile.
+
 The setup script can install the configuration files in a few clicks. You can also follow the manual guides for [Google Chrome](/chrome), [Microsoft Edge](/edge), [Firefox](/firefox), and [Brave](/brave). If you don't like running scripts with administrator/root access, or the script does not work, use the guides instead.
 
 **Windows:** Search for "Windows PowerShell" in the Start Menu, right-click it, and select the "Run as administrator" option. Next, copy the below command, paste it into the window (`Ctrl+V`), and press the Enter/Return key:
 ```
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/main/main.ps1")))
+& ([scriptblock]::Create((irm -UseBasicParsing "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/main/main.ps1")))
 ```
 If you are on older versions of Windows, you may need to run this command first:
 ```
@@ -35,7 +41,7 @@ If you are on older versions of Windows, you may need to run this command first:
 
 ## Subscribe to updates
 
-You can subscribe to the RSS/Atom releases feed to know when there are important changes to the configuration files, documentation, and scripts:
+You can subscribe to the upstream RSS/Atom releases feed to know when there are important changes to the configuration files, documentation, and scripts:
 
 ```
 https://github.com/corbindavenport/just-the-browser/releases.atom
@@ -51,7 +57,7 @@ Got a question? Check here first, and if you still need help, [create an issue o
 
 There is [a bug in Windows](https://github.com/corbindavenport/just-the-browser/issues/58#issuecomment-6043949704) that causes a CPU loop when Just the Browser's uninstall shortcuts are present in the "Installed apps" section of the Windows settings. The current installation script and registry files do not include those shortcuts.
 
-If those shortcuts are present on your PC, they are automatically deleted when you run the Windows install script, or when you use any of the current `install.reg` or `uninstall.reg` files.
+Each current `install.reg` or `uninstall.reg` file removes the legacy shortcut for that browser when imported. Opening the menu alone makes no changes.
 
 You can also delete the shortcuts with these commands in a PowerShell window with Administrator Privileges:
 

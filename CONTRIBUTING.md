@@ -8,10 +8,12 @@ Do you want to help improve Just the Browser? Here's what you need to know.
 
 If you are contributing updates to the browser configuration settings, your changes should be synchronized across the configuration files for all platforms. In the browser's directory (e.g. `chrome` or `firefox`):
 
-1. Add the setting to `install.reg` for Windows systems
+1. Add the setting to `install.reg` and its value-level deletion to `uninstall.reg` for Windows systems
 2. Add the setting to the `.mobileconfig` file for macOS
 3. Add the setting to the `.json` file for Linux (if there is one)
 4. Add the setting and an explanation of the change to the README.md file
+
+Follow the [fork maintenance steps](README.md#maintaining-this-fork) to update the pinned revision, refresh checksums and test the change.
 
 ### Working on the scripts
 
@@ -35,4 +37,4 @@ Here's how to do it on Windows:
 ./main.ps1 -BaseUrl "https://raw.githubusercontent.com/corbindavenport/just-the-browser/newbranch"
 ```
 
-The alternative base URL should **not** have an ending forward slash (/).
+The alternative base URL bypasses the embedded checksums. Both installers require confirmation. Only use a trusted test source. The URL should **not** have an ending forward slash (/).

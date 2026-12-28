@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "description": "Website for Just the Browser project.",
   "scripts": {
-    "check:policies": "node scripts/check-policies.cjs",
-    "test": "npx @11ty/eleventy --serve",
+    "check:policies": "node scripts/check-policies.cjs && node scripts/policy-hashes.cjs",
+    "test": "npm run check:policies",
     "start": "npx @11ty/eleventy --serve",
-    "bundle": "npx @11ty/eleventy"
+    "bundle": "npx @11ty/eleventy",
+    "refresh:hashes": "node scripts/policy-hashes.cjs --write"
   },
   "keywords": [],
   "author": "Corbin Davenport",

@@ -12,11 +12,17 @@ This project includes configuration files for popular web browsers, documentatio
 
 **Before installing**, back up any existing browser policies. The Windows registry files remove listed values without restoring previous data. Avoid running the installer on a managed device.
 
+The installers verify downloaded policies against SHA-256 checksums embedded in the scripts. Review the scripts before running them. This check does not authenticate the scripts themselves.
+
+- **Linux and Flatpak** — When a file differs, the installer asks before saving the original alongside it with a `.jtb-backup` suffix. Removal can restore that backup. If the installed file has changed since this release, review it manually. The installer will leave it in place.
+- **Windows and macOS** — The installer leaves any Firefox `distribution/policies.json` in place. Check older files for conflicting settings.
+- **Brave** — Press Enter at the confirmation prompt to skip the full profile.
+
 The setup script can install the configuration files in a few clicks. You can also follow the manual guides for [Google Chrome](chrome/README.md), [Microsoft Edge](edge/README.md), [Firefox](firefox/README.md), and [Brave](brave/README.md). If you don't like running scripts with administrator/root access, or the script does not work, use the guides instead.
 
 **Windows:** Search for "Windows PowerShell" in the Start Menu, right-click it, and select the "Run as administrator" option. Next, copy the below command, paste it into the window (`Ctrl+V`), and press the Enter/Return key:
 ```
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/main/main.ps1")))
+& ([scriptblock]::Create((irm -UseBasicParsing "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/main/main.ps1")))
 ```
 If you are on older versions of Windows, you may need to run this command first:
 ```
@@ -36,9 +42,18 @@ See the [Google Chrome](chrome/README.md), [Microsoft Edge](edge/README.md), [Mo
 
 ## Maintaining this fork
 
-Run `npm run check:policies` from the repository root with Node.js. This checks Windows policy removal without touching the registry.
+Run these checks from the repository root. The installer tests use temporary files and simulated browser and registry operations.
 
-The installer scripts and manual downloads use a fixed configuration commit from this fork. After changing policy files, commit them first, then update the raw configuration URLs in both installers and the browser guides to that commit. The quick-start commands use the scripts on `main` after merge.
+```sh
+npm test
+python3 tests/platforms.py
+bash tests/installer.sh  # Linux
+pwsh -NoProfile -File tests/installer.ps1
+```
+
+Use `npm start` to preview the website.
+
+The installer scripts and manual downloads use a fixed configuration commit from this fork. After changing policy files, commit them first, run `npm run refresh:hashes`, then update the raw configuration URLs in both installers and the browser guides to that commit. The quick-start commands use the scripts on `main` after merge.
 
 ## Website
 
@@ -55,7 +70,7 @@ The site is compiled and deployed with the `eleventy_build.yml` GitHub Action.
 
 ## Subscribe to updates
 
-You can subscribe to the RSS/Atom releases feed to know when the configuration files, documentation, and scripts are updated:
+You can subscribe to the upstream RSS/Atom releases feed to know when the configuration files, documentation, and scripts are updated:
 
 ```
 https://github.com/corbindavenport/just-the-browser/releases.atom

@@ -30,6 +30,10 @@ To remove the custom configuration, follow the same steps with the [registry fil
 
 To remove the custom configuration, open the Device Management settings (or Profiles pane) again, select the 'Brave Browser settings' configuration, and then click the remove (-) button.
 
+### Before changing Linux policies
+
+If you used the script, use its removal option to restore any `.jtb-backup` file. For manual setup, back up existing files before copying and only delete files you installed yourself.
+
 ### Linux installation for system package
 
 1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/950e4dd84fcac594fea2cfcf00fff4df60a66d8d/brave/managed_policies.json) and save it (`Ctrl+S`) anywhere on your computer. Make sure the file is called "managed_policies.json" (without the quotes).

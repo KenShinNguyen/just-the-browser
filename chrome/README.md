@@ -26,6 +26,10 @@ To remove the custom configuration, follow the same steps with the [registry fil
 
 To remove the custom configuration, open the Device Management settings (or Profiles pane) again, select the 'Google Chrome settings' configuration, and then click the remove (-) button.
 
+### Before changing Linux policies
+
+If you used the script, use its removal option to restore any `.jtb-backup` file. For manual setup, back up existing files before copying and only delete files you installed yourself.
+
 ### Linux installation for Chromium Flatpak
 
 Follow these instructions if you are using the [Chromium Web Browser Flatpak package](https://flathub.org/en/apps/org.chromium.Chromium).

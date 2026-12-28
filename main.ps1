@@ -2,252 +2,71 @@
 #Requires -Version 4.0
 
 # Allow alternate base URL as first command-line argument, for testing and development
-Param(
-    [string]$BaseUrl = "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/950e4dd84fcac594fea2cfcf00fff4df60a66d8d"
-)
+Param([string]$BaseUrl)
 
-# GitHub requires TLS v1.2, but it's not enabled by default in PowerShell v5.0 and older releases
-[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+$DefaultUrl = "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/950e4dd84fcac594fea2cfcf00fff4df60a66d8d"
+if (-not $BaseUrl) { $BaseUrl = $DefaultUrl }
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-# Remove Uninstall shortcuts in Windows Installed Apps (Add or Remove Programs) list if present
-# A Windows bug was causing performance issues: https://github.com/corbindavenport/just-the-browser/issues/58#issuecomment-6043949704
-if (Test-Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserChrome") {
-    Remove-Item -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserChrome"
+# BEGIN policy hashes
+$PolicyHashes = @{
+    'brave/install.reg' = '6612172f93fa241069c8a182e9220fd376026a91df97d460e04d47b33df16d09'
+    'brave/uninstall.reg' = 'd37b5486f6d7f84ca28c8bbdcc30f1abefcac9549b5a24bb37f4c4558b9b3f35'
+    'chrome/install.reg' = 'd25b3106b0fd53fe9e674bcadba61c9a4fed6dd5654bba58477a62a03546d720'
+    'chrome/uninstall.reg' = 'f214d7eac9df96f5d32c976dd46827613944195d836ee8aefe77b302d71f560b'
+    'edge/install.reg' = '96749b919882267e6f5afdc5230f9d833e9db423eddea0153e101bb11cf141dc'
+    'edge/uninstall.reg' = '6d342020fcb81c182c638f9c436ab81ec61c449232291706799d86441f609b49'
+    'firefox/install.reg' = '940f60a65338505dd018a74c12f8bc500e1844b7d99c738df64aadd249fc5032'
+    'firefox/uninstall.reg' = '5515dadc647dcbfd6c33914ecf1da8521ab250dcca6c12e53f653cdda3d1ba5c'
 }
-if (Test-Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserEdge") {
-    Remove-Item -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserEdge"
-}
-if (Test-Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserFirefox") {
-    Remove-Item -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserFirefox"
-}
-if (Test-Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserBrave") {
-    Remove-Item -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserBrave"
-}
+# END policy hashes
 
 $OS = Get-CimInstance Win32_OperatingSystem
-$MicrosoftEdgeInstallRegistry = "$BaseUrl/edge/install.reg"
-$MicrosoftEdgeUninstallRegistry = "$BaseUrl/edge/uninstall.reg"
-$GoogleChromeInstallRegistry = "$BaseUrl/chrome/install.reg"
-$GoogleChromeUninstallRegistry = "$BaseUrl/chrome/uninstall.reg"
-$FirefoxInstallRegistry = "$BaseUrl/firefox/install.reg"
-$FirefoxUninstallRegistry = "$BaseUrl/firefox/uninstall.reg"
-$BraveInstallRegistry = "$BaseUrl/brave/install.reg"
-$BraveUninstallRegistry = "$BaseUrl/brave/uninstall.reg"
-
 # Render initial interface for all pages
 function Show-Header {
     Clear-Host
     Write-Host "`nJust the Browser ($($OS.Caption) Build $($OS.BuildNumber))`n========`n"
 }
 
-# Remove Firefox JSON file if it exists, so it does not conflict with registry entries
-# Previous versions of Just the Browser used the JSON method
-function Uninstall-FirefoxJSON {
+function Invoke-BrowserPolicy {
     Param(
-        [Parameter(Position = 0, Mandatory = $true)]
-        [String]$InstallPath
-    )
-    if (Test-Path "$InstallPath\distribution\policies.json") {
-        Write-Host "Previous Firefox policies.json file found, deleting..."
-        Remove-Item -Path "$InstallPath\distribution\policies.json" -Force
-    }
-}
-
-# Install Google Chrome settings
-function Install-Chrome {
-    Show-Header
-    Write-Host "Downloading registry file, please wait..."
-    # Download file
-    try {
-        Invoke-WebRequest $GoogleChromeInstallRegistry -OutFile "$env:LocalAppData\chrome.reg"
-    }
-    catch {
-        Read-Host -Prompt "Download failed! Press Enter/Return to continue" | Out-Null
-        Return
-    }
-    # Install file
-    $ChromeInstall = Start-Process "reg.exe" -ArgumentList "import `"$env:LocalAppData\chrome.reg`"" -WindowStyle Hidden -Wait -PassThru
-    if ($ChromeInstall.ExitCode -eq 0) {
-        Read-Host -Prompt "Updated Google Chrome settings. Press Enter/Return to continue" | Out-Null
-    }
-    else {
-        Read-Host -Prompt "Install failed! Press Enter/Return to continue" | Out-Null
-    }
-}
-
-# Remove Google Chrome settings
-function Uninstall-Chrome {
-    Show-Header
-    Write-Host "Downloading registry file, please wait..."
-    # Download file
-    try {
-        Invoke-WebRequest $GoogleChromeUninstallRegistry -OutFile "$env:LocalAppData\chrome.reg"
-    }
-    catch {
-        Read-Host -Prompt "Download failed! Press Enter/Return to continue" | Out-Null
-        Return
-    }
-    # Install file
-    $ChromeUninstall = Start-Process "reg.exe" -ArgumentList "import `"$env:LocalAppData\chrome.reg`"" -WindowStyle Hidden -Wait -PassThru
-    if ($ChromeUninstall.ExitCode -eq 0) {
-        Read-Host -Prompt "Removed Google Chrome settings. Press Enter/Return to continue" | Out-Null
-    }
-    else {
-        Read-Host -Prompt "Remove failed! Press Enter/Return to continue" | Out-Null
-    }
-}
-
-# Install Microsoft Edge settings
-function Install-Edge {
-    Show-Header
-    Write-Host "Downloading registry file, please wait..."
-    # Download file
-    try {
-        Invoke-WebRequest $MicrosoftEdgeInstallRegistry -OutFile "$env:LocalAppData\edge.reg"
-    }
-    catch {
-        Read-Host -Prompt "Download failed! Press Enter/Return to continue" | Out-Null
-        Return
-    }
-    # Install file
-    $EdgeInstall = Start-Process "reg.exe" -ArgumentList "import `"$env:LocalAppData\edge.reg`"" -WindowStyle Hidden -Wait -PassThru
-    if ($EdgeInstall.ExitCode -eq 0) {
-        Read-Host -Prompt "Updated Microsoft Edge settings. Press Enter/Return to continue" | Out-Null
-    }
-    else {
-        Read-Host -Prompt "Install failed! Press Enter/Return to continue" | Out-Null
-    }
-}
-
-# Remove Microsoft Edge settings
-function Uninstall-Edge {
-    Show-Header
-    Write-Host "Downloading registry file, please wait..."
-    # Download file
-    try {
-        Invoke-WebRequest $MicrosoftEdgeUninstallRegistry -OutFile "$env:LocalAppData\edge.reg"
-    }
-    catch {
-        Read-Host -Prompt "Download failed! Press Enter/Return to continue" | Out-Null
-        Return
-    }
-    # Install file
-    $EdgeUninstall = Start-Process "reg.exe" -ArgumentList "import `"$env:LocalAppData\edge.reg`"" -WindowStyle Hidden -Wait -PassThru
-    if ($EdgeUninstall.ExitCode -eq 0) {
-        Read-Host -Prompt "Removed Microsoft Edge settings. Press Enter/Return to continue" | Out-Null
-    }
-    else {
-        Read-Host -Prompt "Remove failed! Press Enter/Return to continue" | Out-Null
-    }
-}
-
-# Install Brave settings
-function Install-Brave {
-    Show-Header
-    Write-Host "Brave Origin already covers most of these settings. This also changes DNS and default browser policies."
-    if ((Read-Host "Apply the full Brave policy set? [y/N]") -notin @("y", "yes")) {
-        return
-    }
-    Write-Host "Downloading registry file, please wait..."
-    # Download file
-    try {
-        Invoke-WebRequest $BraveInstallRegistry -OutFile "$env:LocalAppData\brave.reg"
-    }
-    catch {
-        Read-Host -Prompt "Download failed! Press Enter/Return to continue" | Out-Null
-        Return
-    }
-    # Install file
-    $BraveInstall = Start-Process "reg.exe" -ArgumentList "import `"$env:LocalAppData\brave.reg`"" -WindowStyle Hidden -Wait -PassThru
-    if ($BraveInstall.ExitCode -eq 0) {
-        Read-Host -Prompt "Updated Brave settings. Press Enter/Return to continue" | Out-Null
-    }
-    else {
-        Read-Host -Prompt "Install failed! Press Enter/Return to continue" | Out-Null
-    }
-}
-
-# Remove Brave settings
-function Uninstall-Brave {
-    Show-Header
-    Write-Host "Downloading registry file, please wait..."
-    # Download file
-    try {
-        Invoke-WebRequest $BraveUninstallRegistry -OutFile "$env:LocalAppData\brave.reg"
-    }
-    catch {
-        Read-Host -Prompt "Download failed! Press Enter/Return to continue" | Out-Null
-        Return
-    }
-    # Install file
-    $BraveUninstall = Start-Process "reg.exe" -ArgumentList "import `"$env:LocalAppData\brave.reg`"" -WindowStyle Hidden -Wait -PassThru
-    if ($BraveUninstall.ExitCode -eq 0) {
-        Read-Host -Prompt "Removed Brave settings. Press Enter/Return to continue" | Out-Null
-    }
-    else {
-        Read-Host -Prompt "Remove failed! Press Enter/Return to continue" | Out-Null
-    }
-}
-
-# Install Firefox settings
-function Install-Firefox {
-    Param(
-        [Parameter(Position = 0)]
-        [String]$InstallPath
+        [ValidateSet('brave', 'chrome', 'edge', 'firefox')][string]$Browser,
+        [ValidateSet('install', 'uninstall')][string]$Action
     )
     Show-Header
-    # Delete old JSON configuration if the Firefox registry path was found, and if the JSON file exists
-    if ($InstallPath) {
-        Uninstall-FirefoxJSON "$InstallPath"
+    if ($Action -eq 'uninstall') {
+        Write-Host "The listed $Browser policy values will be removed even if you have changed them."
+        if ((Read-Host "Remove these settings? [y/N]") -notin @('y', 'yes')) { return }
+    } elseif ($Browser -eq 'brave') {
+        Write-Host "Brave Origin covers most of these settings. This profile also changes DNS and default browser policies."
+        if ((Read-Host "Apply the full Brave policy set? [y/N]") -notin @('y', 'yes')) { return }
     }
-    # Download file
-    Write-Host "Downloading registry file, please wait..."
-    try {
-        Invoke-WebRequest $FirefoxInstallRegistry -OutFile "$env:LocalAppData\firefox.reg"
-    }
-    catch {
-        Read-Host -Prompt "Download failed! Press Enter/Return to continue" | Out-Null
-        Return
-    }
-    # Install file
-    $FirefoxInstall = Start-Process "reg.exe" -ArgumentList "import `"$env:LocalAppData\firefox.reg`"" -WindowStyle Hidden -Wait -PassThru
-    if ($FirefoxInstall.ExitCode -eq 0) {
-        Read-Host -Prompt "Updated Mozilla Firefox settings. Press Enter/Return to continue" | Out-Null
-    }
-    else {
-        Read-Host -Prompt "Install failed! Press Enter/Return to continue" | Out-Null
-    }
-}
 
-# Remove Firefox settings
-function Uninstall-Firefox {
-    Param(
-        [Parameter(Position = 0)]
-        [String]$InstallPath
-    )
-    Show-Header
-    # Delete old JSON configuration if the Firefox registry path was found, and if the JSON file exists
-    if ($InstallPath) {
-        Uninstall-FirefoxJSON "$InstallPath"
-    }
-    # Download file
+    $path = "$Browser/$Action.reg"
+    $file = $null
     try {
-        Invoke-WebRequest $FirefoxUninstallRegistry -OutFile "$env:LocalAppData\firefox.reg"
+        $file = [IO.Path]::GetTempFileName()
+        Invoke-WebRequest -Uri "$BaseUrl/$path" -OutFile $file -UseBasicParsing -ErrorAction Stop
+        if ($BaseUrl -ceq $DefaultUrl) {
+            $digest = (Get-FileHash -LiteralPath $file -Algorithm SHA256 -ErrorAction Stop).Hash
+            if ($digest -ne $PolicyHashes[$path]) { throw "Checksum mismatch for $path." }
+        }
+        # Windows reg.exe expects a .reg extension.
+        Move-Item -LiteralPath $file -Destination "$file.reg" -ErrorAction Stop
+        $file = "$file.reg"
+        $process = Start-Process -FilePath "$env:SystemRoot\System32\reg.exe" -ArgumentList @('import', ('"{0}"' -f $file)) -WindowStyle Hidden -Wait -PassThru -ErrorAction Stop
+        if ($process.ExitCode -ne 0) { throw "reg.exe reported exit code $($process.ExitCode). Check your active policies." }
+        Write-Host "Completed $Browser policy $Action. Restart your browser."
+        if ($Browser -eq 'firefox') {
+            Write-Host "Any existing Firefox distribution\policies.json was preserved. Review it if settings conflict."
+        }
+    } catch {
+        Write-Warning "Could not complete $Browser policy $Action. $_"
+    } finally {
+        if ($file) { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue }
     }
-    catch {
-        Read-Host -Prompt "Download failed! Press Enter/Return to continue" | Out-Null
-        Return
-    }
-    # Install file
-    $FirefoxUninstall = Start-Process "reg.exe" -ArgumentList "import `"$env:LocalAppData\firefox.reg`"" -WindowStyle Hidden -Wait -PassThru
-    if ($FirefoxUninstall.ExitCode -eq 0) {
-        Read-Host -Prompt "Removed Mozilla Firefox settings. Press Enter/Return to continue" | Out-Null
-    }
-    else {
-        Read-Host -Prompt "Remove failed! Press Enter/Return to continue" | Out-Null
-    }
+    Read-Host "Press Enter/Return to continue" | Out-Null
 }
-
 
 # Main menu selection
 function Show-Menu {
@@ -256,7 +75,7 @@ function Show-Menu {
     # Google Chrome without settings applied
     $options.Add(@{
             Label  = "Google Chrome: Update settings"
-            Action = { Install-Chrome }
+            Action = { Invoke-BrowserPolicy 'chrome' 'install' }
         })
     # Google Chrome with settings applied
     if (Test-Path "HKLM:\SOFTWARE\Policies\Google\Chrome") {
@@ -264,14 +83,14 @@ function Show-Menu {
         if ($null -ne $GoogleChromeCheck) {
             $options.Add(@{
                     Label  = "Google Chrome: Remove settings"
-                    Action = { Uninstall-Chrome }
+                    Action = { Invoke-BrowserPolicy 'chrome' 'uninstall' }
                 })
         }
     }
     # Microsoft Edge without settings applied
     $options.Add(@{
             Label  = "Microsoft Edge: Update settings"
-            Action = { Install-Edge }
+            Action = { Invoke-BrowserPolicy 'edge' 'install' }
         })
     # Microsoft Edge with settings applied
     if (Test-Path "HKLM:\SOFTWARE\Policies\Microsoft\Edge") {
@@ -279,14 +98,14 @@ function Show-Menu {
         if ($null -ne $MicrosoftEdgeCheck) {
             $options.Add(@{
                     Label  = "Microsoft Edge: Remove settings"
-                    Action = { Uninstall-Edge }
+                    Action = { Invoke-BrowserPolicy 'edge' 'uninstall' }
                 })
         }
     }
     # Brave without settings applied
     $options.Add(@{
             Label  = "Brave: Update settings"
-            Action = { Install-Brave }
+            Action = { Invoke-BrowserPolicy 'brave' 'install' }
         })
     # Brave with settings applied
     if (Test-Path "HKLM:\SOFTWARE\Policies\BraveSoftware\Brave") {
@@ -294,52 +113,29 @@ function Show-Menu {
         if ($null -ne $BraveCheck) {
             $options.Add(@{
                     Label  = "Brave: Remove settings"
-                    Action = { Uninstall-Brave }
+                    Action = { Invoke-BrowserPolicy 'brave' 'uninstall' }
                 })
         }
     }
     # Value-level removal can leave an empty FirefoxHome key behind.
     $FirefoxHome = Get-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Mozilla\Firefox\FirefoxHome" -ErrorAction SilentlyContinue
     $HasFirefoxPolicies = $null -ne $FirefoxHome.SponsoredStories
-    # Mozilla Firefox
-    if (Test-Path "HKLM:\SOFTWARE\Mozilla\Mozilla Firefox") {
-        # Find the current version installed, like: 147.0.1 (AArch64 en-US)
-        $FirefoxVersion = (Get-ItemProperty -Path "HKLM:\SOFTWARE\Mozilla\Mozilla Firefox" -ErrorAction SilentlyContinue).CurrentVersion
-        # Find the registry values for the specified version
-        if (Test-Path "HKLM:\SOFTWARE\Mozilla\Mozilla Firefox\$FirefoxVersion\Main") {
-            # Finds the installation path, like: C:\Program Files\Mozilla Firefox
-            $FirefoxPath = (Get-ItemProperty -Path "HKLM:\SOFTWARE\Mozilla\Mozilla Firefox\$FirefoxVersion\Main" -ErrorAction SilentlyContinue)."Install Directory"
-            # Firefox without settings alreay applied
+    if ((Test-Path "HKLM:\SOFTWARE\Mozilla\Mozilla Firefox") -or $HasFirefoxPolicies) {
+        $options.Add(@{
+            Label = "Mozilla Firefox: Update settings"
+            Action = { Invoke-BrowserPolicy 'firefox' 'install' }
+        })
+        if ($HasFirefoxPolicies) {
             $options.Add(@{
-                    Label  = "Mozilla Firefox: Update settings"
-                    Action = { Install-Firefox "$FirefoxPath" }
-                })
-            # Firefox with settings already applied
-            # This script previously used the JSON file for Firefox, so that must be checked in addition to the registry method
-            if ((Test-Path "$FirefoxPath\distribution\policies.json") -or ($HasFirefoxPolicies)) {
-                $options.Add(@{
-                        Label  = "Mozilla Firefox: Remove settings"
-                        Action = { Uninstall-Firefox "$FirefoxPath" }
-                    })
-            }
-        }
-        else {
-            $options.Add(@{
-                    Label  = "Mozilla Firefox: Update settings"
-                    Action = { Install-Firefox }
-                })
-            if ($HasFirefoxPolicies) {
-                $options.Add(@{
-                        Label  = "Mozilla Firefox: Remove settings"
-                        Action = { Uninstall-Firefox }
-                    })
-            }
+                Label = "Mozilla Firefox: Remove settings"
+                Action = { Invoke-BrowserPolicy 'firefox' 'uninstall' }
+            })
         }
     }
     # Exit option
     $options.Add(@{
             Label = "Exit"
-            Action = { Start-Process "https://justthebrowser.com/support/"; exit }
+            Action = $null
         })
     # Show main menu
     Show-Header
@@ -348,14 +144,18 @@ function Show-Menu {
         Write-Host "[$($i + 1)] $($options[$i].Label)"
     }
     $selection = Read-Host "`n#"
+    if ($null -eq $selection) { return $false }
     # Process menu selections
     $number = 0
     if ([int]::TryParse($selection, [ref]$number) -and $number -ge 1 -and $number -le $options.Count) {
         $index = $number - 1
+        if ($index -eq $options.Count - 1) { return $false }
         & $options[$index].Action
     }
+    return $true
 }
 
-while ($true) {
-    Show-Menu
+if ($BaseUrl -cne $DefaultUrl -and (Read-Host "Custom source $BaseUrl bypasses release checksums. Trust it? [y/N]") -notin @("y", "yes")) {
+    return
 }
+while (Show-Menu) { }
