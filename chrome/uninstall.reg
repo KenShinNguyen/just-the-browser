@@ -1,5 +1,24 @@
 Windows Registry Editor Version 5.00
 
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome]
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome]
+"AIModeSettings"=-
+"CreateThemesSettings"=-
+"GeminiSettings"=-
+"GenAILocalFoundationalModelSettings"=-
+"HelpMeWriteSettings"=-
+"HistorySearchSettings"=-
+"TabCompareSettings"=-
+"BuiltInDnsClientEnabled"=-
+"DefaultBrowserSettingEnabled"=-
+"DevToolsGenAiSettings"=-
+"SearchContentSharingSettings"=-
+"HelpMeReadSettings"=-
+"AutofillPredictionSettings"=-
+"ChromeSuggestionsSettings"=-
+"FindsSettings"=-
+"ThirdPartyAiChatSettings"=-
+"ShoppingListEnabled"=-
+"PromotionsEnabled"=-
+"TryOnYouSettings"=-
 
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserChrome]

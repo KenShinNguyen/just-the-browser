@@ -1,5 +1,44 @@
 Windows Registry Editor Version 5.00
 
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge]
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge]
+"HideFirstRunExperience"=-
+"ShowPDFDefaultRecommendationsEnabled"=-
+"SpotlightExperiencesAndRecommendationsEnabled"=-
+"NewTabPageSearchBox"=-
+"GenAILocalFoundationalModelSettings"=-
+"WebToBrowserSignInEnabled"=-
+"StartupBoostEnabled"=-
+"NewTabPageBingChatEnabled"=-
+"NewTabPageContentEnabled"=-
+"NewTabPageHideDefaultTopSites"=-
+"AIGenThemesEnabled"=-
+"AutoImportAtFirstRun"=-
+"ImportOnEachLaunch"=-
+"BuiltInAIAPIsEnabled"=-
+"BuiltInDnsClientEnabled"=-
+"ComposeInlineEnabled"=-
+"CopilotPageContext"=-
+"DefaultBrowserSettingEnabled"=-
+"DefaultBrowserSettingsCampaignEnabled"=-
+"DiagnosticData"=-
+"EdgeShoppingAssistantEnabled"=-
+"Microsoft365CopilotChatIconEnabled"=-
+"ShowAcrobatSubscriptionButton"=-
+"ShowMicrosoftRewards"=-
+"ShowRecommendationsEnabled"=-
+"TabServicesEnabled"=-
+"TextPredictionEnabled"=-
+"VisualSearchEnabled"=-
+"EdgeHistoryAISearchEnabled"=-
+"CopilotAddressBarSuggestionsEnabled"=-
+"AllowBrowsingWithCopilot"=-
+"PersonalizationReportingEnabled"=-
+"SearchbarAllowed"=-
+"PinningWizardAllowed"=-
+"CopilotCoworkToolActionsEnabled"=-
+"ExtensionManifestV2Availability"=-
+"RemixAvailability"=-
+"BlueprintGWAAvailability"=-
+"EdgeAutofillMlEnabled"=-
 
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserEdge]
