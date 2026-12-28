@@ -3,7 +3,7 @@
 
 # Allow alternate base URL as first command-line argument, for testing and development
 Param(
-    [string]$BaseUrl = "https://raw.githubusercontent.com/corbindavenport/just-the-browser/main"
+    [string]$BaseUrl = "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/950e4dd84fcac594fea2cfcf00fff4df60a66d8d"
 )
 
 # GitHub requires TLS v1.2, but it's not enabled by default in PowerShell v5.0 and older releases
@@ -144,6 +144,10 @@ function Uninstall-Edge {
 # Install Brave settings
 function Install-Brave {
     Show-Header
+    Write-Host "Brave Origin already covers most of these settings. This also changes DNS and default browser policies."
+    if ((Read-Host "Apply the full Brave policy set? [y/N]") -notin @("y", "yes")) {
+        return
+    }
     Write-Host "Downloading registry file, please wait..."
     # Download file
     try {
@@ -294,6 +298,9 @@ function Show-Menu {
                 })
         }
     }
+    # Value-level removal can leave an empty FirefoxHome key behind.
+    $FirefoxHome = Get-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Mozilla\Firefox\FirefoxHome" -ErrorAction SilentlyContinue
+    $HasFirefoxPolicies = $null -ne $FirefoxHome.SponsoredStories
     # Mozilla Firefox
     if (Test-Path "HKLM:\SOFTWARE\Mozilla\Mozilla Firefox") {
         # Find the current version installed, like: 147.0.1 (AArch64 en-US)
@@ -309,7 +316,7 @@ function Show-Menu {
                 })
             # Firefox with settings already applied
             # This script previously used the JSON file for Firefox, so that must be checked in addition to the registry method
-            if ((Test-Path "$FirefoxPath\distribution\policies.json") -or (Test-Path "HKLM:\SOFTWARE\Policies\Mozilla\Firefox\FirefoxHome")) {
+            if ((Test-Path "$FirefoxPath\distribution\policies.json") -or ($HasFirefoxPolicies)) {
                 $options.Add(@{
                         Label  = "Mozilla Firefox: Remove settings"
                         Action = { Uninstall-Firefox "$FirefoxPath" }
@@ -321,7 +328,7 @@ function Show-Menu {
                     Label  = "Mozilla Firefox: Update settings"
                     Action = { Install-Firefox }
                 })
-            if (Test-Path "HKLM:\SOFTWARE\Policies\Mozilla\Firefox\FirefoxHome") {
+            if ($HasFirefoxPolicies) {
                 $options.Add(@{
                         Label  = "Mozilla Firefox: Remove settings"
                         Action = { Uninstall-Firefox }
@@ -342,16 +349,13 @@ function Show-Menu {
     }
     $selection = Read-Host "`n#"
     # Process menu selections
-    if ($selection -match '^\d+$' -and $selection -le $options.Count) {
-        $index = [int]$selection - 1
+    $number = 0
+    if ([int]::TryParse($selection, [ref]$number) -and $number -ge 1 -and $number -le $options.Count) {
+        $index = $number - 1
         & $options[$index].Action
-        # Return to main menu after complete
-        Show-Menu
     }
-    else {
-        Show-Menu
-    }
-
 }
 
-Show-Menu
+while ($true) {
+    Show-Menu
+}

@@ -12,11 +12,15 @@ This project includes configuration files for popular web browsers, documentatio
 
 ## Get started
 
+**Already using Brave Origin?** You can usually skip the Brave profile. [Compare the settings](/brave/) before installing. You can configure other browsers separately.
+
+**Before installing**, back up any existing browser policies. The Windows registry files remove listed values without restoring previous data. Avoid running the installer on a managed device.
+
 The setup script can install the configuration files in a few clicks. You can also follow the manual guides for [Google Chrome](/chrome), [Microsoft Edge](/edge), [Firefox](/firefox), and [Brave](/brave). If you don't like running scripts with administrator/root access, or the script does not work, use the guides instead.
 
 **Windows:** Search for "Windows PowerShell" in the Start Menu, right-click it, and select the "Run as administrator" option. Next, copy the below command, paste it into the window (`Ctrl+V`), and press the Enter/Return key:
 ```
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/corbindavenport/just-the-browser/main/main.ps1")))
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/main/main.ps1")))
 ```
 If you are on older versions of Windows, you may need to run this command first:
 ```
@@ -26,7 +30,7 @@ If you are on older versions of Windows, you may need to run this command first:
 **Mac and Linux:** Search for the Terminal in your applications list and open it. Next, copy the below command, paste it into the window (`Ctrl+V` or `Cmd+V`), and press the Enter/Return key:
 
 ```
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/corbindavenport/just-the-browser/main/main.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/main/main.sh)"
 ```
 
 ## Subscribe to updates

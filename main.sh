@@ -2,7 +2,7 @@
 
 # Allow alternate base URL as first command-line argument, for testing and development
 if [ -z "$1" ]; then
-    BASEURL="https://raw.githubusercontent.com/corbindavenport/just-the-browser/main"
+    BASEURL="https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/950e4dd84fcac594fea2cfcf00fff4df60a66d8d"
 else
     BASEURL="$1"
 fi
@@ -219,6 +219,13 @@ _uninstall_firefox_flatpak() {
 # Install Brave settings
 _install_brave() {
     _show_header
+    local answer
+    echo "Brave Origin already covers most of these settings. This also changes DNS and default browser policies."
+    read -r -p "Apply the full Brave policy set? [y/N] " answer || return 0
+    case "$answer" in
+        [yY]|[yY][eE][sS]) ;;
+        *) return 0 ;;
+    esac
     echo "Downloading configuration, please wait..."
     if [ "$OS" = "Darwin" ]; then
         # Download and open configuration file

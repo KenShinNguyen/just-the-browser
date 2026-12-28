@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Website for Just the Browser project.",
   "scripts": {
+    "check:policies": "node scripts/check-policies.cjs",
     "test": "npx @11ty/eleventy --serve",
     "start": "npx @11ty/eleventy --serve",
     "bundle": "npx @11ty/eleventy"

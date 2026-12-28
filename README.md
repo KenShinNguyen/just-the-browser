@@ -8,11 +8,15 @@ This project includes configuration files for popular web browsers, documentatio
 
 ## Install script
 
-The setup script can install the configuration files in a few clicks. You can also follow the manual guides for [Google Chrome](/chrome), [Microsoft Edge](/edge), [Firefox](/firefox), and [Brave](/brave). If you don't like running scripts with administrator/root access, or the script does not work, use the guides instead.
+**Already using Brave Origin?** You can usually skip the Brave profile. [Compare the settings](brave/README.md) before installing. You can configure other browsers separately.
+
+**Before installing**, back up any existing browser policies. The Windows registry files remove listed values without restoring previous data. Avoid running the installer on a managed device.
+
+The setup script can install the configuration files in a few clicks. You can also follow the manual guides for [Google Chrome](chrome/README.md), [Microsoft Edge](edge/README.md), [Firefox](firefox/README.md), and [Brave](brave/README.md). If you don't like running scripts with administrator/root access, or the script does not work, use the guides instead.
 
 **Windows:** Search for "Windows PowerShell" in the Start Menu, right-click it, and select the "Run as administrator" option. Next, copy the below command, paste it into the window (`Ctrl+V`), and press the Enter/Return key:
 ```
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/corbindavenport/just-the-browser/main/main.ps1")))
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/main/main.ps1")))
 ```
 If you are on older versions of Windows, you may need to run this command first:
 ```
@@ -22,13 +26,19 @@ If you are on older versions of Windows, you may need to run this command first:
 **Mac and Linux:** Search for the Terminal in your applications list and open it. Next, copy the below command, paste it into the window (`Ctrl+V` or `Cmd+V`), and press the Enter/Return key:
 
 ```
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/corbindavenport/just-the-browser/main/main.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/main/main.sh)"
 ```
 
 
 ## Documentation and config files
 
 See the [Google Chrome](chrome/README.md), [Microsoft Edge](edge/README.md), [Mozilla Firefox](firefox/README.md), and [Brave](brave/README.md) documentation pages for manual installation instructions, and explanations for each setting. The browser directories also contain the configuration files, which are either JSON files, [Windows Registry .reg](https://en.wikipedia.org/wiki/Windows_Registry#.REG_files) files for Windows, or [Profile Manager .mobileconfig](https://support.apple.com/guide/profile-manager/distribute-profiles-manually-pmdbd71ebc9/mac) files for macOS.
+
+## Maintaining this fork
+
+Run `npm run check:policies` from the repository root with Node.js. This checks Windows policy removal without touching the registry.
+
+The installer scripts and manual downloads use a fixed configuration commit from this fork. After changing policy files, commit them first, then update the raw configuration URLs in both installers and the browser guides to that commit. The quick-start commands use the scripts on `main` after merge.
 
 ## Website
 
