@@ -1,19 +1,21 @@
 #!/bin/bash
 # Keep compatible with Bash 3.2 on macOS.
-DEFAULT_URL="https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/950e4dd84fcac594fea2cfcf00fff4df60a66d8d"
+DEFAULT_URL="https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/da2666895a89e767bb50918edcfeea31c216f2cd"
 BASEURL="${1:-$DEFAULT_URL}"
 OS=$(uname)
 
 # BEGIN policy hashes
 _expected_hash() {
     case "$1" in
-        brave/brave.mobileconfig) echo 95add176f821ba62ac09c7b8d5ab621ab298332920dc6a164a0b2df8e1080b33 ;;
-        brave/managed_policies.json) echo ed8857a34b1647f771d63a51a82dca7a39829983bd711f81222b9a11a073344d ;;
-        chrome/chrome.mobileconfig) echo 2b53b649fdadf7d115ab21a92cd47e38de2ff509e8911a5905809af4fca18076 ;;
-        chrome/managed_policies.json) echo f253dd563acd53cce4e682587736ce6e173e8811f62799d39719891f7100b471 ;;
-        edge/edge.mobileconfig) echo 490beb7e8bb1a7994570a1be63fd703390f3219df9abb744ed8363892e219617 ;;
-        firefox/firefox.mobileconfig) echo 540b89e12eaadb16e6edbf84a6c890e0c8937603fb478f327295a958df6fe8df ;;
-        firefox/policies.json) echo 8c44431475cafe89917c5dbe56736600acfa6d2501f1fdfddc4561619ea4ff9d ;;
+        brave/brave.mobileconfig) echo b71947efda3f553b7a23806337eeae001e76ff9442e9ed2449168fe115a23300 ;;
+        brave/managed_policies.json) echo 10c180b056dcc56d8061a3b068b6a4b2278b47b95398181379d251ec65a53a00 ;;
+        chrome/chrome.mobileconfig) echo c629a451906847421078038214d2fd952bc9218f046b0971282da0a47d21d451 ;;
+        chrome/managed_policies.json) echo e5c7d1ecac4e1ae403fed3c36da3bc28c6d57302686b22880dd3c6db6c343560 ;;
+        chromium/chromium.mobileconfig) echo 165395d526c4527f3851628a7fc14a7ec24f336effc7f5b6c0d9c3658a3b52fe ;;
+        chromium/managed_policies.json) echo 5c6ef25b0f05c2a802a53d78294c677a9b908d0c8d7f2f39a111da4d2f3f80de ;;
+        edge/edge.mobileconfig) echo fcb4a3c3ea160678eeca07b76ac500fbf454edcedbff8f50f0a33803c0b02bb2 ;;
+        firefox/firefox.mobileconfig) echo 7b1bdb6fdb22109422128ef0097c0f044ec0f94b133af71fa321280df0481f78 ;;
+        firefox/policies.json) echo 39ae53e146ff44de85fe91dfec89f32c8310310fd08cfecfeba6b8469d616c7e ;;
         *) return 1 ;;
     esac
 }
@@ -62,50 +64,63 @@ _download() {
     fi
 }
 
-# Use a sibling temporary file so an interrupted download cannot truncate a live policy.
+# Linux state records the installed bytes, independent of the current release.
+# Validate the original backup too. Never treat a matching filename as ownership.
+_check_state() {
+    local target=$1 state="$1.jtb-state" backup="$1.jtb-backup" version installed original
+    [ -f "$state" ] && [ ! -L "$state" ] || return 1
+    read -r version installed original < "$state" || return 1
+    [ "$version" = v1 ] && [ -n "$installed" ] && [ -n "$original" ] || return 1
+    [ -f "$target" ] && [ ! -L "$target" ] && [ "$(_digest "$target")" = "$installed" ] || return 1
+    if [ "$original" = "-" ]; then
+        [ ! -e "$backup" ] && [ ! -L "$backup" ]
+    else
+        [ -f "$backup" ] && [ ! -L "$backup" ] && [ "$(_digest "$backup")" = "$original" ]
+    fi
+}
+
+_replace_file() {
+    local dir stage
+    dir=$(dirname "$2") || return 1
+    stage=$(_run mktemp "$dir/.jtb.XXXXXXXX") || return 1
+    if ! _run install -m 0644 -- "$1" "$stage" || ! _run mv -fT -- "$stage" "$2"; then
+        _run rm -f -- "$stage"
+        return 1
+    fi
+}
+
 _write_policy() {
-    local source=$1 target=$2 dir stage backup="$2.jtb-backup"
-    dir=$(dirname "$target") || return 1
+    local source=$1 target=$2 state="$2.jtb-state" backup="$2.jtb-backup" hash original=-
+    hash=$(_digest "$source") || return 1
     if [ -L "$target" ] || { [ -e "$target" ] && [ ! -f "$target" ]; }; then
         echo "Refusing to replace $target."
         return 1
     fi
-    if [ -f "$target" ]; then
+    if [ -e "$state" ] || [ -L "$state" ]; then
+        _check_state "$target" || { echo "Changed policy, state or backup at $target. Preserving all files."; return 1; }
         if cmp -s "$source" "$target"; then
             echo "Already up to date: $target"
             return 0
         fi
-        if [ -e "$backup" ] || [ -L "$backup" ]; then
-            echo "Review $target and $backup manually. Both were preserved."
-            return 1
-        fi
+    elif [ -e "$backup" ] || [ -L "$backup" ]; then
+        echo "Untracked backup at $backup. Review it manually."
+        return 1
+    elif [ -f "$target" ]; then
         _confirm "Back up $target to $backup and replace the original?" || return 1
         _run cp -p -- "$target" "$backup" || return 1
     fi
-    _run mkdir -p -- "$dir" || return 1
-    stage=$(_run mktemp "$dir/.jtb.XXXXXXXX") || return 1
-    if ! _run install -m 0644 -- "$source" "$stage" || ! _run mv -fT -- "$stage" "$target"; then
-        _run rm -f -- "$stage"
-        return 1
-    fi
+    if [ -f "$backup" ]; then original=$(_digest "$backup") || return 1; fi
+    printf 'v1 %s %s\n' "$hash" "$original" > "$workdir/version" || return 1
+    _run mkdir -p -- "$(dirname "$target")" || return 1
+    _replace_file "$source" "$target" || return 1
+    _replace_file "$workdir/version" "$state" || { echo "Could not record version. Review $target manually."; return 1; }
     echo "Installed $target"
 }
 
 _remove_policy() {
-    local path=$1 target=$2 hash backup="$2.jtb-backup"
-    [ -f "$target" ] && [ ! -L "$target" ] || { echo "No regular policy file at $target."; return 1; }
-    if [ "$BASEURL" = "$DEFAULT_URL" ]; then
-        hash=$(_expected_hash "$path") || return 1
-    else
-        _download "$path" "$workdir/reference" || return 1
-        hash=$(_digest "$workdir/reference") || return 1
-    fi
-    if [ "$(_digest "$target")" != "$hash" ]; then
-        echo "$target differs from this release. Review it manually. No changes made."
-        return 1
-    fi
-    if [ -e "$backup" ] || [ -L "$backup" ]; then
-        [ -f "$backup" ] && [ ! -L "$backup" ] || return 1
+    local target=$1 state="$1.jtb-state" backup="$1.jtb-backup"
+    _check_state "$target" || { echo "Untracked or changed file at $target. Review it manually."; return 1; }
+    if [ -f "$backup" ]; then
         _confirm "Restore $backup over $target?" || return 1
         _run mv -fT -- "$backup" "$target" || return 1
         echo "Restored $target"
@@ -114,6 +129,7 @@ _remove_policy() {
         _run rm -- "$target" || return 1
         echo "Removed $target"
     fi
+    _run rm -- "$state" || return 1
 }
 
 _mac_profile() {
@@ -136,7 +152,8 @@ _apply() {
     local action=$1 label=$2 browser path arch target scope=system
     local -a targets
     case "$label" in
-        "Google Chrome"|Chromium*) browser=chrome ;;
+        "Google Chrome") browser=chrome ;;
+        Chromium*) browser=chromium ;;
         "Mozilla Firefox"*) browser=firefox ;;
         "Microsoft Edge") browser=edge ;;
         Brave) browser=brave ;;
@@ -144,7 +161,7 @@ _apply() {
     esac
     if [ "$browser" = brave ] && [ "$action" = install ]; then
         echo "Brave Origin covers most of these settings. This profile also changes DNS and default browser policies."
-        _confirm "Apply the full Brave policy set?" || return 0
+        _confirm "Apply these Brave settings?" || return 0
     fi
     if [ "$OS" = Darwin ]; then
         _mac_profile "$action" "$browser" "$label"
@@ -163,7 +180,7 @@ _apply() {
         *Flatpak)
             scope=user
             arch=$(flatpak --default-arch) || return 1
-            if [ "$browser" = chrome ]; then
+            if [ "$browser" = chromium ]; then
                 targets=("$HOME/.local/share/flatpak/extension/org.chromium.Chromium.Extension.just-the-browser/$arch/1/policies/managed/managed_policies.json")
             else
                 targets=("$HOME/.local/share/flatpak/extension/org.mozilla.firefox.systemconfig/$arch/stable/policies/policies.json")
@@ -171,14 +188,23 @@ _apply() {
         *) return 1 ;;
     esac
     if [ "$action" = install ]; then
-        _download "$path" "$workdir/policy.json" || return 1
+        if [ -n "${local_file:-}" ]; then
+            cp -- "$local_file" "$workdir/policy.json" || return 1
+            python3 -c 'import json,sys
+with open(sys.argv[1]) as f:
+    data = json.load(f)
+if not isinstance(data, dict) or not data or (sys.argv[2] == "firefox") != ("policies" in data):
+    sys.exit("Unexpected policy format")' "$workdir/policy.json" "$browser" || return 1
+        else
+            _download "$path" "$workdir/policy.json" || return 1
+        fi
         for target in "${targets[@]}"; do
             _write_policy "$workdir/policy.json" "$target" || return 1
         done
     else
         for target in "${targets[@]}"; do
             [ -e "$target" ] || { echo "No file at $target"; continue; }
-            _remove_policy "$path" "$target" || return 1
+            _remove_policy "$target" || return 1
         done
     fi
 }
@@ -198,6 +224,9 @@ _menu() {
         options+=("Google Chrome: Remove settings")
     elif [ "$OS" = "Linux" ] && [ -e "/etc/opt/chrome/policies/managed/managed_policies.json" ]; then
         options+=("Google Chrome: Remove settings")
+    fi
+    if [ "$OS" = Darwin ]; then
+        options+=("Chromium: Update settings" "Chromium: Remove settings")
     fi
     # Chromium without settings applied
     if [ "$OS" = "Linux" ] && { [ -x "$(command -v chromium-browser)" ] || [ -x "$(command -v chromium)" ]; }; then
@@ -267,9 +296,26 @@ _menu() {
 }
 
 _main() {
-    local choice="" action
+    local choice="" action local_file="" label
     workdir=$(mktemp -d "${TMPDIR:-/tmp}/jtb.XXXXXXXX") || return 1
-    trap 'rm -f -- "$workdir"/{policy.json,reference,chrome.mobileconfig,edge.mobileconfig,firefox.mobileconfig,brave.mobileconfig}; rmdir -- "$workdir"' EXIT
+    trap 'rm -f -- "$workdir"/{policy.json,version,chromium.mobileconfig,chrome.mobileconfig,edge.mobileconfig,firefox.mobileconfig,brave.mobileconfig}; rmdir -- "$workdir"' EXIT
+    if [ "$BASEURL" = --install ]; then
+        [ "$OS" = Linux ] && [ "$#" = 3 ] || { echo "Usage on Linux: bash main.sh --install browser file.json"; return 1; }
+        case "$2" in
+            chromium) label=Chromium ;;
+            chrome) label="Google Chrome" ;;
+            brave) label=Brave ;;
+            firefox) label="Mozilla Firefox" ;;
+            chromium-flatpak) label="Chromium Flatpak" ;;
+            firefox-flatpak) label="Mozilla Firefox Flatpak" ;;
+            *) echo "Unsupported target: $2"; return 1 ;;
+        esac
+        local_file=$3
+        [ -s "$local_file" ] && [ -f "$local_file" ] || return 1
+        _confirm "Apply trusted local file $local_file to $label?" || return 0
+        _apply install "$label"
+        return
+    fi
     if [ "$BASEURL" != "$DEFAULT_URL" ]; then
         echo "Custom source $BASEURL bypasses release checksums."
         _confirm "Trust this source?" || return 0
@@ -279,4 +325,4 @@ _main() {
     done
 }
 
-_main
+_main "$@"

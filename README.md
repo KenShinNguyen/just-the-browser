@@ -8,13 +8,24 @@ This project includes configuration files for popular web browsers, documentatio
 
 ## Install script
 
+**Using Chromium or a Chromium fork?** Start with the [shared profile and offline audit](chromium/README.md). Choose your browser's own target when available. Use `--shared` to leave out vendor features.
+
+```sh
+python3 jtb.py audit chromium
+python3 jtb.py dry-run chrome --shared --preset no-ai
+python3 jtb.py export chromium --preset privacy --out my-profile
+```
+
+Run these commands from a downloaded checkout with Python 3.9 or later. The audit and preview only read settings. Export creates files for review. Available presets include `minimal`, `privacy`, `no-ai`, `custom` and `full`.
+
 **Already using Brave Origin?** You can usually skip the Brave profile. [Compare the settings](brave/README.md) before installing. You can configure other browsers separately.
 
-**Before installing**, back up any existing browser policies. The Windows registry files remove listed values without restoring previous data. Avoid running the installer on a managed device.
+**Before installing**, back up any existing browser policies. Directly importing a Windows registry file bypasses automatic backup. Use the PowerShell installer for reversible changes. Avoid running the installer on a managed device.
 
 The installers verify downloaded policies against SHA-256 checksums embedded in the scripts. Review the scripts before running them. This check does not authenticate the scripts themselves.
 
-- **Linux and Flatpak** — When a file differs, the installer asks before saving the original alongside it with a `.jtb-backup` suffix. Removal can restore that backup. If the installed file has changed since this release, review it manually. The installer will leave it in place.
+- **Linux and Flatpak** — The script asks before saving an existing file with the `.jtb-backup` suffix. It records the installed and original checksums in `.jtb-state` so updates preserve the first backup. Removal checks both files before restoring. Keep these files together. Older untracked installations require manual review.
+- **Windows** — Use `audit` or `dry-run` without elevation. Run `install` and `restore` as administrator. The script records previous values and types under `HKLM\SOFTWARE\JustTheBrowser\Backups`. Restore before changing profiles. Restoration stops on conflicting edits. Unsupported value types are preserved and installation stops.
 - **Windows and macOS** — The installer leaves any Firefox `distribution/policies.json` in place. Check older files for conflicting settings.
 - **Brave** — Press Enter at the confirmation prompt to skip the full profile.
 
@@ -42,10 +53,12 @@ See the [Google Chrome](chrome/README.md), [Microsoft Edge](edge/README.md), [Mo
 
 ## Maintaining this fork
 
-Run these checks from the repository root. The installer tests use temporary files and simulated browser and registry operations.
+Run these checks from the repository root. The installer tests use temporary files, a disposable HKCU subtree on Windows, and simulated browser actions.
 
 ```sh
 npm test
+python3 jtb.py generate --check
+python3 -m unittest discover -s tests
 python3 tests/platforms.py
 bash tests/installer.sh  # Linux
 pwsh -NoProfile -File tests/installer.ps1
@@ -53,7 +66,9 @@ pwsh -NoProfile -File tests/installer.ps1
 
 Use `npm start` to preview the website.
 
-The installer scripts and manual downloads use a fixed configuration commit from this fork. After changing policy files, commit them first, run `npm run refresh:hashes`, then update the raw configuration URLs in both installers and the browser guides to that commit. The quick-start commands use the scripts on `main` after merge.
+The installer scripts and manual downloads use a fixed configuration commit from this fork. Edit policy values in `policies/catalog.json` and macOS metadata in `policies/profiles.json`. Run `python3 jtb.py generate`, commit the generated files, run `npm run refresh:hashes`, then update the raw configuration URLs in both installers and the browser guides to that commit. Keep that commit reachable when merging. The quick-start commands use the scripts on `main`.
+
+The [upstream workflow](.github/workflows/upstream.yml) checks corbindavenport/main every Monday at 04:17 UTC and supports manual runs. It opens one review PR into this fork when upstream has new commits. It never merges automatically. GitHub Actions needs permission to create PRs under Settings → Actions → General → Workflow permissions. Review upstream changes in the catalog and rerun generation before merging.
 
 ## Website
 

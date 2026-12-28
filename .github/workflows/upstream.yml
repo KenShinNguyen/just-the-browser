@@ -1,0 +1,38 @@
+name: Check upstream
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+concurrency: upstream-review
+
+jobs:
+  compare:
+    if: github.repository == 'KenShinNguyen/just-the-browser'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open one review for new upstream commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          head="corbindavenport:main"
+          ahead=$(gh api "$api/compare/main...$head" --jq .ahead_by)
+          if [[ "$ahead" == 0 ]]; then
+            echo "No new upstream commits."
+            exit 0
+          fi
+          open=$(gh api "$api/pulls" --method GET -f base=main -f head="$head" -f state=open --jq length)
+          if [[ "$open" != 0 ]]; then
+            echo "The existing upstream PR already tracks this branch."
+            exit 0
+          fi
+          gh api "$api/pulls" -f head="$head" -f base=main \
+            -f title="Review upstream Just the Browser changes" \
+            -f body="Review upstream changes, port policy edits into policies/catalog.json, regenerate artifacts and update pins before merging. Check that fork-specific restore and audit behavior is preserved." \
+            --jq .html_url
