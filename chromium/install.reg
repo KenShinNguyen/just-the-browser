@@ -1,0 +1,8 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Chromium]
+"DefaultBrowserSettingEnabled"=dword:00000000
+"GenAILocalFoundationalModelSettings"=dword:00000001
+"BuiltInDnsClientEnabled"=dword:00000000
+"NetworkPredictionOptions"=dword:00000002
+"DevToolsGenAiSettings"=dword:00000002

@@ -35,7 +35,7 @@ function policyNames(browser, uninstall) {
   return names;
 }
 
-for (const browser of ['brave', 'chrome', 'edge', 'firefox']) {
+for (const browser of ['brave', 'chrome', 'chromium', 'edge', 'firefox']) {
   const installed = policyNames(browser, false);
   const removed = policyNames(browser, true);
   for (const name of installed) {

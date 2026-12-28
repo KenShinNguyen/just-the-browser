@@ -4,13 +4,16 @@ Windows Registry Editor Version 5.00
 "DisableFirefoxStudies"=-
 "DisableTelemetry"=-
 "DontCheckDefaultBrowser"=-
-"IPProtectionAvailable"=-
 "VisualSearchEnabled"=-
+"IPProtectionAvailable"=-
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Mozilla\Firefox\FirefoxHome]
 "SponsoredStories"=-
 "SponsoredTopSites"=-
 "Stories"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Mozilla\Firefox\FirefoxSuggest]
+"SponsoredSuggestions"=-
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Mozilla\Firefox\GenerativeAI]
 "Enabled"=-
@@ -49,8 +52,3 @@ Windows Registry Editor Version 5.00
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Mozilla\Firefox\SearchEngines\Remove]
 "1"=-
-
-[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Mozilla\Firefox\FirefoxSuggest]
-"SponsoredSuggestions"=-
-
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\JustTheBrowserFirefox]

@@ -8,6 +8,9 @@
       "SponsoredTopSites": false,
       "Stories": false
     },
+    "FirefoxSuggest": {
+      "SponsoredSuggestions": false
+    },
     "GenerativeAI": {
       "Enabled": false,
       "Chatbot": false,
@@ -45,15 +48,12 @@
         "Locked": false
       }
     },
+    "VisualSearchEnabled": false,
     "SearchEngines": {
       "Remove": [
         "Perplexity"
       ]
     },
-    "IPProtectionAvailable": true,
-    "FirefoxSuggest": {
-      "SponsoredSuggestions": false
-    },
-    "VisualSearchEnabled": false
+    "IPProtectionAvailable": true
   }
 }

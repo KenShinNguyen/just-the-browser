@@ -4,7 +4,7 @@ const { readFileSync, writeFileSync } = require('node:fs');
 
 const windows = [];
 const unix = [];
-for (const browser of ['brave', 'chrome', 'edge', 'firefox']) {
+for (const browser of ['brave', 'chrome', 'chromium', 'edge', 'firefox']) {
   windows.push(browser + '/install.reg', browser + '/uninstall.reg');
   unix.push(browser + '/' + browser + '.mobileconfig');
   if (browser !== 'edge') {

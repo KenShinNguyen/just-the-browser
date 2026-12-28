@@ -1,0 +1,172 @@
+{
+  "common": {
+    "minimal": {
+      "DefaultBrowserSettingEnabled": false
+    },
+    "no-ai": {
+      "GenAILocalFoundationalModelSettings": 1
+    },
+    "extra": {
+      "BuiltInDnsClientEnabled": false
+    },
+    "privacy": {
+      "NetworkPredictionOptions": 2
+    }
+  },
+  "devtools": {
+    "no-ai": {
+      "DevToolsGenAiSettings": 2
+    }
+  },
+  "chromium": {},
+  "chrome": {
+    "no-ai": {
+      "AIModeSettings": 1,
+      "GeminiSettings": 1,
+      "HelpMeWriteSettings": 2,
+      "HistorySearchSettings": 2,
+      "TabCompareSettings": 2,
+      "HelpMeReadSettings": 2,
+      "FindsSettings": 2,
+      "ThirdPartyAiChatSettings": 1,
+      "CreateThemesSettings": 2,
+      "AutofillPredictionSettings": 2,
+      "TryOnYouSettings": 2
+    },
+    "minimal": {
+      "ChromeSuggestionsSettings": 1,
+      "ShoppingListEnabled": false,
+      "PromotionsEnabled": false
+    },
+    "privacy": {
+      "SearchContentSharingSettings": 1
+    }
+  },
+  "edge": {
+    "minimal": {
+      "HideFirstRunExperience": true,
+      "ShowPDFDefaultRecommendationsEnabled": false,
+      "SpotlightExperiencesAndRecommendationsEnabled": false,
+      "NewTabPageSearchBox": "redirect",
+      "NewTabPageContentEnabled": false,
+      "NewTabPageHideDefaultTopSites": true,
+      "DefaultBrowserSettingsCampaignEnabled": false,
+      "EdgeShoppingAssistantEnabled": false,
+      "ShowAcrobatSubscriptionButton": false,
+      "ShowMicrosoftRewards": false,
+      "ShowRecommendationsEnabled": false,
+      "TabServicesEnabled": false,
+      "SearchbarAllowed": false,
+      "PinningWizardAllowed": false
+    },
+    "extra": {
+      "WebToBrowserSignInEnabled": false,
+      "StartupBoostEnabled": false,
+      "ExtensionManifestV2Availability": 2
+    },
+    "no-ai": {
+      "NewTabPageBingChatEnabled": false,
+      "AIGenThemesEnabled": false,
+      "BuiltInAIAPIsEnabled": false,
+      "ComposeInlineEnabled": false,
+      "CopilotPageContext": false,
+      "Microsoft365CopilotChatIconEnabled": false,
+      "TextPredictionEnabled": false,
+      "VisualSearchEnabled": false,
+      "EdgeHistoryAISearchEnabled": false,
+      "CopilotAddressBarSuggestionsEnabled": false,
+      "AllowBrowsingWithCopilot": false,
+      "CopilotCoworkToolActionsEnabled": false,
+      "RemixAvailability": 0,
+      "BlueprintGWAAvailability": 0,
+      "EdgeAutofillMlEnabled": false
+    },
+    "privacy": {
+      "AutoImportAtFirstRun": 4,
+      "ImportOnEachLaunch": false,
+      "DiagnosticData": 0,
+      "PersonalizationReportingEnabled": false
+    }
+  },
+  "brave": {
+    "no-ai": {
+      "BraveAIChatEnabled": false
+    },
+    "minimal": {
+      "BraveNewsDisabled": true,
+      "BraveRewardsDisabled": true,
+      "BraveWalletDisabled": true,
+      "BraveTalkDisabled": true
+    },
+    "privacy": {
+      "BraveP3AEnabled": false,
+      "BraveStatsPingEnabled": false,
+      "BraveWebDiscoveryEnabled": false
+    }
+  },
+  "firefox": {
+    "privacy": {
+      "DisableFirefoxStudies": true,
+      "DisableTelemetry": true
+    },
+    "minimal": {
+      "DontCheckDefaultBrowser": true,
+      "FirefoxHome": {
+        "SponsoredStories": false,
+        "SponsoredTopSites": false,
+        "Stories": false
+      },
+      "FirefoxSuggest": {
+        "SponsoredSuggestions": false
+      }
+    },
+    "no-ai": {
+      "GenerativeAI": {
+        "Enabled": false,
+        "Chatbot": false,
+        "LinkPreviews": false,
+        "TabGroups": false,
+        "Locked": false
+      },
+      "AIControls": {
+        "Default": {
+          "Value": "blocked",
+          "Locked": false
+        },
+        "Translations": {
+          "Value": "available",
+          "Locked": false
+        },
+        "PDFAltText": {
+          "Value": "available",
+          "Locked": false
+        },
+        "SmartTabGroups": {
+          "Value": "blocked",
+          "Locked": false
+        },
+        "LinkPreviewKeyPoints": {
+          "Value": "blocked",
+          "Locked": false
+        },
+        "SidebarChatbot": {
+          "Value": "blocked",
+          "Locked": false
+        },
+        "SmartWindow": {
+          "Value": "blocked",
+          "Locked": false
+        }
+      },
+      "VisualSearchEnabled": false
+    },
+    "extra": {
+      "SearchEngines": {
+        "Remove": [
+          "Perplexity"
+        ]
+      },
+      "IPProtectionAvailable": true
+    }
+  }
+}

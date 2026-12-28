@@ -4,6 +4,7 @@ import plistlib
 from pathlib import Path
 
 ROOTS = {
+    "chromium": "Chromium",
     "brave": r"BraveSoftware\Brave",
     "chrome": r"Google\Chrome",
     "edge": r"Microsoft\Edge",
