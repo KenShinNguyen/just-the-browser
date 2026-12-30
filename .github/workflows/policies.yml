@@ -21,6 +21,7 @@ jobs:
       - run: python3 jtb.py generate --check
       - run: python3 -m unittest discover -s tests
       - run: bash -n main.sh && bash tests/installer.sh
+      - run: bash tests/recovery.sh
       - run: npm ci --ignore-scripts && npm run bundle
 
   windows:

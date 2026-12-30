@@ -64,10 +64,46 @@ _download() {
     fi
 }
 
+# Chromium browsers read every file in the managed folder, so a backup there would
+# still apply. Keep records for that folder one level up.
+_records() {
+    local dir
+    dir=$(dirname "$1")
+    if [ "$(basename "$dir")" = managed ]; then
+        echo "$(dirname "$dir")/$(basename "$1")"
+    else
+        echo "$1"
+    fi
+}
+
+# Earlier releases kept the backup and state next to the policy. Repeating this is safe.
+_move_records() {
+    local target=$1 records suffix old new
+    records=$(_records "$target")
+    [ "$records" != "$target" ] || return 0
+    for suffix in jtb-backup jtb-state; do
+        old=$target.$suffix new=$records.$suffix
+        if [ ! -e "$old" ] && [ ! -L "$old" ]; then continue; fi
+        if [ -L "$old" ] || [ ! -f "$old" ] || [ -L "$new" ]; then
+            echo "Unexpected file type at $old or $new. Preserving both."
+            return 1
+        elif [ ! -e "$new" ]; then
+            _run mv -fT -- "$old" "$new" || return 1
+            echo "Moved $old to $new. Browsers could read it as a policy."
+        elif cmp -s "$old" "$new"; then
+            _run rm -- "$old" || return 1
+        else
+            echo "$old and $new differ. Keep the one you need at $new, then try again."
+            return 1
+        fi
+    done
+}
+
 # Linux state records the installed bytes, independent of the current release.
 # Validate the original backup too. Never treat a matching filename as ownership.
 _check_state() {
-    local target=$1 state="$1.jtb-state" backup="$1.jtb-backup" version installed original
+    local target=$1 records state backup version installed original
+    records=$(_records "$target") state=$records.jtb-state backup=$records.jtb-backup
     [ -f "$state" ] && [ ! -L "$state" ] || return 1
     read -r version installed original < "$state" || return 1
     [ "$version" = v1 ] && [ -n "$installed" ] && [ -n "$original" ] || return 1
@@ -79,22 +115,78 @@ _check_state() {
     fi
 }
 
+# Print the checksum, or "-" when there is no file. Links and folders are errors.
+_file_hash() {
+    if [ -L "$1" ]; then
+        return 1
+    elif [ -e "$1" ]; then
+        [ -f "$1" ] && _digest "$1"
+    else
+        echo -
+    fi
+}
+
+# Stage outside the policy folder. Chromium reads every file in it, even hidden ones.
 _replace_file() {
     local dir stage
-    dir=$(dirname "$2") || return 1
+    local -a copy=(install -m 0644)
+    [ "${3:-}" != keep-mode ] || copy=(cp -p)
+    dir=$(dirname "$(dirname "$2")") || return 1
     stage=$(_run mktemp "$dir/.jtb.XXXXXXXX") || return 1
-    if ! _run install -m 0644 -- "$1" "$stage" || ! _run mv -fT -- "$stage" "$2"; then
+    if ! _run "${copy[@]}" -- "$1" "$stage" || ! _run mv -fT -- "$stage" "$2"; then
         _run rm -f -- "$stage"
         return 1
     fi
 }
 
-_write_policy() {
-    local source=$1 target=$2 state="$2.jtb-state" backup="$2.jtb-backup" hash original=-
-    hash=$(_digest "$source") || return 1
-    if [ -L "$target" ] || { [ -e "$target" ] && [ ! -f "$target" ]; }; then
-        echo "Refusing to replace $target."
+_write_state() {
+    local target=$1
+    shift
+    echo "$*" > "$workdir/version" || return 1
+    _replace_file "$workdir/version" "$(_records "$target").jtb-state"
+}
+
+# Installation records "pending <new> <original> <previous>" before changing files.
+# Finish or undo an interrupted change only when every file matches that record.
+# Succeeds if it repaired something.
+_recover() {
+    local target=$1 records state backup version new original previous now saved
+    records=$(_records "$target") state=$records.jtb-state backup=$records.jtb-backup
+    [ -f "$state" ] && [ ! -L "$state" ] || return 1
+    read -r version new original previous < "$state" || return 1
+    now=$(_file_hash "$target") && saved=$(_file_hash "$backup") || return 1
+    if [ "$version" = v1 ]; then
+        # Removal restored the original but did not delete the record.
+        [ "$saved" = - ] && [ "$now" = "$original" ] || return 1
+        _run rm -- "$state"
+    elif [ "$version" != pending ] || [ -z "$previous" ]; then
         return 1
+    elif [ "$now" = "$new" ] && [ "$saved" = "$original" ]; then
+        _write_state "$target" v1 "$new" "$original"
+    elif [ "$now" != "$previous" ]; then
+        return 1
+    elif [ "$previous" = "$original" ]; then
+        # The original is still in place. An identical backup is redundant.
+        if [ "$saved" = "$original" ]; then
+            _run rm -f -- "$backup" || return 1
+        elif [ "$saved" != - ]; then
+            return 1
+        fi
+        _run rm -- "$state"
+    else
+        [ "$saved" = "$original" ] || return 1
+        _write_state "$target" v1 "$previous" "$original"
+    fi
+}
+
+_write_policy() {
+    local source=$1 target=$2 records state backup hash now saved original version applied=no
+    records=$(_records "$target") state=$records.jtb-state backup=$records.jtb-backup
+    hash=$(_digest "$source") || return 1
+    now=$(_file_hash "$target") || { echo "Refusing to replace $target."; return 1; }
+    _move_records "$target" || return 1
+    if _recover "$target"; then
+        echo "Repaired an interrupted change at $target."
     fi
     if [ -e "$state" ] || [ -L "$state" ]; then
         _check_state "$target" || { echo "Changed policy, state or backup at $target. Preserving all files."; return 1; }
@@ -102,24 +194,48 @@ _write_policy() {
             echo "Already up to date: $target"
             return 0
         fi
-    elif [ -e "$backup" ] || [ -L "$backup" ]; then
-        echo "Untracked backup at $backup. Review it manually."
-        return 1
-    elif [ -f "$target" ]; then
-        _confirm "Back up $target to $backup and replace the original?" || return 1
-        _run cp -p -- "$target" "$backup" || return 1
+        read -r version saved original < "$state" || return 1
+    else
+        saved=$(_file_hash "$backup") || { echo "Unexpected backup at $backup."; return 1; }
+        original=$now
+        if [ "$saved" != - ] && [ "$saved" != "$now" ]; then
+            # Earlier releases could stop before recording a finished installation.
+            if [ "$now" = "$hash" ]; then
+                _write_state "$target" v1 "$hash" "$saved" || return 1
+                echo "Already installed. Recorded the existing backup: $backup"
+                return 0
+            fi
+            echo "Untracked backup at $backup differs from $target. Keep the one you need as $target, move the other elsewhere, then try again."
+            return 1
+        fi
+        if [ "$now" != - ]; then
+            _confirm "Back up $target to $backup and replace the original?" || return 1
+        fi
     fi
-    if [ -f "$backup" ]; then original=$(_digest "$backup") || return 1; fi
-    printf 'v1 %s %s\n' "$hash" "$original" > "$workdir/version" || return 1
     _run mkdir -p -- "$(dirname "$target")" || return 1
-    _replace_file "$source" "$target" || return 1
-    _replace_file "$workdir/version" "$state" || { echo "Could not record version. Review $target manually."; return 1; }
-    echo "Installed $target"
+    _write_state "$target" pending "$hash" "$original" "$now" || return 1
+    if { [ "$original" = - ] || [ -e "$backup" ] || _replace_file "$target" "$backup" keep-mode; } &&
+        _replace_file "$source" "$target"; then
+        applied=yes
+    fi
+    _recover "$target"
+    if [ "$applied" = yes ] && _check_state "$target"; then
+        echo "Installed $target"
+    else
+        echo "Installation did not finish at $target. Run it again to repair it."
+        return 1
+    fi
 }
 
 _remove_policy() {
-    local target=$1 state="$1.jtb-state" backup="$1.jtb-backup"
-    _check_state "$target" || { echo "Untracked or changed file at $target. Review it manually."; return 1; }
+    local target=$1 records state backup
+    records=$(_records "$target") state=$records.jtb-state backup=$records.jtb-backup
+    _move_records "$target" || return 1
+    if _recover "$target"; then
+        echo "Repaired an interrupted change at $target."
+        [ -e "$state" ] || return 0
+    fi
+    _check_state "$target" || { echo "Untracked or changed file at $target. Run the installation again if it was interrupted, or review it manually."; return 1; }
     if [ -f "$backup" ]; then
         _confirm "Restore $backup over $target?" || return 1
         _run mv -fT -- "$backup" "$target" || return 1
@@ -203,7 +319,12 @@ if not isinstance(data, dict) or not data or (sys.argv[2] == "firefox") != ("pol
         done
     else
         for target in "${targets[@]}"; do
-            [ -e "$target" ] || { echo "No file at $target"; continue; }
+            if [ ! -e "$target" ]; then
+                _move_records "$target" || return 1
+                if _recover "$target"; then echo "Cleared an old record for $target."; fi
+                echo "No file at $target"
+                continue
+            fi
             _remove_policy "$target" || return 1
         done
     fi
