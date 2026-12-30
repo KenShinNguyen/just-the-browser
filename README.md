@@ -28,6 +28,7 @@ The installers verify downloaded policies against SHA-256 checksums embedded in 
 - **Windows** — Use `audit` or `dry-run` without elevation. Run `install`, `update` and `restore` as administrator. The script records previous values and types under `HKLM\SOFTWARE\JustTheBrowser\Backups`. Use `update` to move an existing installation to the current settings. It lists the changes first and keeps the values from before the first installation, so `restore` still brings those back. Both stop if a setting was changed by hand. If an update is interrupted, run it again or restore. Unsupported value types are preserved and installation stops.
 - **Windows and macOS** — The installer leaves any Firefox `distribution/policies.json` in place. Check older files for conflicting settings.
 - **Brave** — Press Enter at the confirmation prompt to skip the full profile.
+- **Floorp** — Windows only. The script applies the Firefox settings to Floorp's own registry key. Check them at `about:policies` in Floorp.
 
 The setup script can install the configuration files in a few clicks. You can also follow the manual guides for [Google Chrome](chrome/README.md), [Microsoft Edge](edge/README.md), [Firefox](firefox/README.md), and [Brave](brave/README.md). If you don't like running scripts with administrator/root access, or the script does not work, use the guides instead.
 
@@ -65,7 +66,7 @@ bash tests/recovery.sh   # Linux
 pwsh -NoProfile -File tests/installer.ps1
 ```
 
-CI also runs `tests/browser.cjs`, which loads each preset in a real Chrome and Brave on Linux, and in a real Edge on Windows. It fails if the browser rejects a setting or turns DNS-over-HTTPS off. The Edge check installs, updates and restores real policies with `main.ps1`, so only run `tests/edge.ps1` on a disposable machine.
+CI also runs `tests/browser.cjs`, which loads each preset in a real Chrome and Brave on Linux, and in a real Edge on Windows. It fails if the browser rejects a setting or turns DNS-over-HTTPS off. The Edge check installs, updates and restores real policies with `main.ps1`, so only run `tests/edge.ps1` on a disposable machine. `tests/floorp.ps1` installs the latest Floorp on Windows and checks that it applies the Firefox settings.
 
 Use `npm start` to preview the website.
 

@@ -32,6 +32,7 @@ The installers verify downloaded policies against SHA-256 checksums embedded in 
 - **Windows** — Use `audit` or `dry-run` without elevation. Run `install`, `update` and `restore` as administrator. The script records previous values and types under `HKLM\SOFTWARE\JustTheBrowser\Backups`. Use `update` to move an existing installation to the current settings. It lists the changes first and keeps the values from before the first installation, so `restore` still brings those back. Both stop if a setting was changed by hand. If an update is interrupted, run it again or restore. Unsupported value types are preserved and installation stops.
 - **Windows and macOS** — The installer leaves any Firefox `distribution/policies.json` in place. Check older files for conflicting settings.
 - **Brave** — Press Enter at the confirmation prompt to skip the full profile.
+- **Floorp** — Windows only. The script applies the Firefox settings to Floorp's own registry key. Check them at `about:policies` in Floorp.
 
 The setup script can install the configuration files in a few clicks. You can also follow the manual guides for [Google Chrome](/chrome), [Microsoft Edge](/edge), [Firefox](/firefox), and [Brave](/brave). If you don't like running scripts with administrator/root access, or the script does not work, use the guides instead.
 
@@ -101,11 +102,11 @@ Yes. The browser guides include steps for removing the configurations, and the a
 
 ### How do I know the settings are applied?
 
-You can open `about:policies` in Firefox or `chrome://policy` in Chrome, Edge, and Brave to see a list of active group policy settings.
+You can open `about:policies` in Firefox and Floorp or `chrome://policy` in Chrome, Edge, and Brave to see a list of active group policy settings.
 
 ### Which web browsers are supported?
 
-Just the Browser has configuration files and setup scripts for Google Chrome, Microsoft Edge, Mozilla Firefox, and Brave. Chromium builds on Linux are also supported. [Edge on Linux](https://github.com/corbindavenport/just-the-browser/issues/1) is not currently supported.
+Just the Browser has configuration files and setup scripts for Google Chrome, Microsoft Edge, Mozilla Firefox, and Brave. The Windows script also supports Floorp. Chromium builds on Linux are also supported. [Edge on Linux](https://github.com/corbindavenport/just-the-browser/issues/1) is not currently supported.
 
 ### Which operating systems are supported?
 
