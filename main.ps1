@@ -8,7 +8,7 @@ Param(
     [string]$PolicyFile
 )
 
-$DefaultUrl = "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/379869f009d91cfb78a98e66b6e9e1da282a70e3"
+$DefaultUrl = "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/05a1bf91cf9bd761461d24a53b498e7e34a86453"
 if (-not $BaseUrl) { $BaseUrl = $DefaultUrl }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -20,8 +20,8 @@ $PolicyHashes = @{
     'chrome/uninstall.reg' = '725a237de3c660af3d9f6f3ef4dcb5dff3ffa91680957312b74e019b2041e270'
     'chromium/install.reg' = 'a48db9c7b4f1b1803675793e4b8cd4a15ea3b19539df0be50f08984a0f1c1dbb'
     'chromium/uninstall.reg' = '37bb6c005b3e6999b401b0027301471be3c59a56584174322038adb57f9febac'
-    'edge/install.reg' = '11e7efb9d4ae8ee3475e73f9256c8d6b687b77f428f2ff937764800b8108e38b'
-    'edge/uninstall.reg' = 'cf6ed2d4053aca57552019184769204fc798846f12313d7c43efd50462f8912c'
+    'edge/install.reg' = '452d8425cf048c5fecb0da1fd21a72c7354e1caa1d657898d06e89b8e78ac5ea'
+    'edge/uninstall.reg' = '59e3b715dd9a243cec7c34a3ff97bff6050ddeaaa04453441ce1cac90a049ea7'
     'firefox/install.reg' = 'c2d88c71977f98c509fe4ce4a4e9fdac9485afe784f87b77950c32f1135ed354'
     'firefox/uninstall.reg' = '3653ac7561c671bfb29535c716ac4b544528582d8539efca1d8696d4d02e907a'
 }

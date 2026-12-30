@@ -1,6 +1,6 @@
 #!/bin/bash
 # Keep compatible with Bash 3.2 on macOS.
-DEFAULT_URL="https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/379869f009d91cfb78a98e66b6e9e1da282a70e3"
+DEFAULT_URL="https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/05a1bf91cf9bd761461d24a53b498e7e34a86453"
 BASEURL="${1:-$DEFAULT_URL}"
 OS=$(uname)
 
@@ -13,7 +13,7 @@ _expected_hash() {
         chrome/managed_policies.json) echo 7ec24a3568c70b5ba9cedd63b5b9ffdb2ad4d254bcf769e2fdedaee29e75833a ;;
         chromium/chromium.mobileconfig) echo 5eb10384b96266c79c96eb1e55da176429781f19edfe4eb16264e29024ad26c6 ;;
         chromium/managed_policies.json) echo 3201ac5c877c15793617d5b6a07c026d9651943c9daa5eba3b7a9b4ab7db24f8 ;;
-        edge/edge.mobileconfig) echo c07e2e794785899f8853f7f10e44b8278b3b461e10e60b9649a6aa338813dfc5 ;;
+        edge/edge.mobileconfig) echo 398c6ecfa95513537f2ab8ed56805a6d7e7dc7d30d997cf1613460fe724641d6 ;;
         firefox/firefox.mobileconfig) echo 88621bc5a2af04229001019d6aa019de2462c9f6d3b603dbc954788620e5871f ;;
         firefox/policies.json) echo f7804dfb732e37986438dedf012fe5fd6ccd3f2247adbed96c4dcebb06abe305 ;;
         *) return 1 ;;
