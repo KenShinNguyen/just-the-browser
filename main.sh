@@ -1,21 +1,21 @@
 #!/bin/bash
 # Keep compatible with Bash 3.2 on macOS.
-DEFAULT_URL="https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/da2666895a89e767bb50918edcfeea31c216f2cd"
+DEFAULT_URL="https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5"
 BASEURL="${1:-$DEFAULT_URL}"
 OS=$(uname)
 
 # BEGIN policy hashes
 _expected_hash() {
     case "$1" in
-        brave/brave.mobileconfig) echo b71947efda3f553b7a23806337eeae001e76ff9442e9ed2449168fe115a23300 ;;
-        brave/managed_policies.json) echo 10c180b056dcc56d8061a3b068b6a4b2278b47b95398181379d251ec65a53a00 ;;
-        chrome/chrome.mobileconfig) echo c629a451906847421078038214d2fd952bc9218f046b0971282da0a47d21d451 ;;
-        chrome/managed_policies.json) echo e5c7d1ecac4e1ae403fed3c36da3bc28c6d57302686b22880dd3c6db6c343560 ;;
-        chromium/chromium.mobileconfig) echo 165395d526c4527f3851628a7fc14a7ec24f336effc7f5b6c0d9c3658a3b52fe ;;
-        chromium/managed_policies.json) echo 5c6ef25b0f05c2a802a53d78294c677a9b908d0c8d7f2f39a111da4d2f3f80de ;;
-        edge/edge.mobileconfig) echo fcb4a3c3ea160678eeca07b76ac500fbf454edcedbff8f50f0a33803c0b02bb2 ;;
-        firefox/firefox.mobileconfig) echo 7b1bdb6fdb22109422128ef0097c0f044ec0f94b133af71fa321280df0481f78 ;;
-        firefox/policies.json) echo 39ae53e146ff44de85fe91dfec89f32c8310310fd08cfecfeba6b8469d616c7e ;;
+        brave/brave.mobileconfig) echo 31a59f0a240301d82405fb185a809bb9b03e240487922f0504a02f9f72646506 ;;
+        brave/managed_policies.json) echo 27cd8d2ebff66ac817af3edc1c4312501038f834bb1d0ce6e6da362b35297e18 ;;
+        chrome/chrome.mobileconfig) echo e27037c7ed7c49d02e28ab60f72f38b65820f0e4430de2337fa92dbef4a66d49 ;;
+        chrome/managed_policies.json) echo ace3ece9179d14c9bd025f418ed410689e928eb43394ed0b96ce92cf6ff1b0d1 ;;
+        chromium/chromium.mobileconfig) echo 5eb10384b96266c79c96eb1e55da176429781f19edfe4eb16264e29024ad26c6 ;;
+        chromium/managed_policies.json) echo 3201ac5c877c15793617d5b6a07c026d9651943c9daa5eba3b7a9b4ab7db24f8 ;;
+        edge/edge.mobileconfig) echo 9ca9448e5e85f7b7d6ebeaf1d5d9cef34121d969d08efaa22911abc0c1df8312 ;;
+        firefox/firefox.mobileconfig) echo 14497458c381fc30ce1f8a0e16683e64ec0a299b671ac387d372c4443c30ddc6 ;;
+        firefox/policies.json) echo 74a4d24a00e1b3b52ee329432c2b0ea2e659c4a7432e9bed038f767c8649a462 ;;
         *) return 1 ;;
     esac
 }

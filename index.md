@@ -12,7 +12,7 @@ This project includes configuration files for popular web browsers, documentatio
 
 ## Get started
 
-**Using Chromium or a Chromium fork?** Start with the [shared profile and offline audit](/chromium/). Choose your browser's own target when available. Use `--shared` to leave out vendor features.
+**Using Chromium or a Chromium fork?** Start with the [shared profile and offline audit](https://github.com/KenShinNguyen/just-the-browser/blob/main/chromium/README.md). Choose your browser's own target when available. Use `--shared` to leave out vendor features.
 
 ```sh
 python3 jtb.py audit chromium
@@ -20,7 +20,7 @@ python3 jtb.py dry-run chrome --shared --preset no-ai
 python3 jtb.py export chromium --preset privacy --out my-profile
 ```
 
-Run these commands from a downloaded checkout with Python 3.9 or later. The audit and preview only read settings. Export creates files for review. Available presets include `minimal`, `privacy`, `no-ai`, `custom`, `full` and `strict`. The installers use `full`. [Compare the presets](/chromium/) before choosing `strict`, which can break some websites.
+Run these commands from a downloaded checkout with Python 3.9 or later. The audit and preview only read settings. Export creates files for review. Available presets include `minimal`, `privacy`, `no-ai`, `custom`, `full` and `strict`. The installers use `full`. [Compare the presets](https://github.com/KenShinNguyen/just-the-browser/blob/main/chromium/README.md) before choosing `strict`, which can break some websites.
 
 **Already using Brave Origin?** You can usually skip the Brave profile. [Compare the settings](/brave/) before installing. You can configure other browsers separately.
 

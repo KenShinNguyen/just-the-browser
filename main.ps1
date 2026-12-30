@@ -8,22 +8,22 @@ Param(
     [string]$PolicyFile
 )
 
-$DefaultUrl = "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/da2666895a89e767bb50918edcfeea31c216f2cd"
+$DefaultUrl = "https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5"
 if (-not $BaseUrl) { $BaseUrl = $DefaultUrl }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 # BEGIN policy hashes
 $PolicyHashes = @{
-    'brave/install.reg' = '85939d5595d90f038e69bf8453717b15328e38512a3e18c8691c7f0bc1f4d1f1'
-    'brave/uninstall.reg' = 'e0ed6e533014872ff5c1ba8338d18e43a34cb5a55e393c24fa52fb5441f70143'
-    'chrome/install.reg' = 'e59a3989b4cd514e8d0bdd08068853dc7ff3a924384250089d0d180835e7900b'
-    'chrome/uninstall.reg' = 'ee4064e279cfa065d81f1bfb55cd5237732d2afc8ae84f4ce8cfd606844a6dc8'
-    'chromium/install.reg' = 'aa981c4b4f7cb2523104f490180a91dd6c4c0e735bfc8f860d4f93c843294bde'
-    'chromium/uninstall.reg' = '4bbc384c239a3c8e020950fecbad9b6d1387ad76cc682f090457a586ab58e718'
-    'edge/install.reg' = 'bae2aa12ed0956a85225b9c63104c9f75c11f2e2bb256e40d89140976e2f78da'
-    'edge/uninstall.reg' = 'e9c1546b87dee9320f5cf2f28a4e00a4fccf3eeb445b11b076403d3d24aa4314'
-    'firefox/install.reg' = '312fb6194cc3864673662cb73854184d81e20cd9f4ad01c6b3da8b36fe4c13e7'
-    'firefox/uninstall.reg' = 'd1a881768b19c781ae3a810051b2b8c267088d2a63df020966c1402cc27da389'
+    'brave/install.reg' = '4e0eb0dc0cf6ba74738b10cf9a7142b8da174580a73a62f7953330fe04034111'
+    'brave/uninstall.reg' = 'e80d24ec2f76859bfbfe99b7efc4ba4f31e51f5cd6054c77615d9fadc8dc0b13'
+    'chrome/install.reg' = 'b261fc57b8f56580b181b15fff4c55845e13b383c9b9bafad30b6256bfb3eb9e'
+    'chrome/uninstall.reg' = 'bc33efd1a16d1f6f8c4ff729ed57b04fb5d69d78e8c56562f22861bba6ec4be3'
+    'chromium/install.reg' = 'a48db9c7b4f1b1803675793e4b8cd4a15ea3b19539df0be50f08984a0f1c1dbb'
+    'chromium/uninstall.reg' = '37bb6c005b3e6999b401b0027301471be3c59a56584174322038adb57f9febac'
+    'edge/install.reg' = '9d2bc789c0dbfd2ea76654cf1f7a152488c548f5d6489b393d387282575ae12a'
+    'edge/uninstall.reg' = '282aaa041f9a17b902f602f30bc858eff949cb7160c87e3aaf76eec7e776d010'
+    'firefox/install.reg' = '15795d213ee0351fa96c294f3f1af28ccedd0df95a1378bf7fea102c2fa8b034'
+    'firefox/uninstall.reg' = 'b8ecbcf0333455467c8f70404dc85cedca473514445d899a798a20d656b24b61'
 }
 # END policy hashes
 

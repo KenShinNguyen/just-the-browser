@@ -14,16 +14,16 @@ You can check which policies are applied in Brave Browser by navigating to the `
 
 ### Windows installation
 
-1. Open the [registry file for installation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/da2666895a89e767bb50918edcfeea31c216f2cd/brave/install.reg) and save it (`Ctrl+S`) anywhere on your computer.
+1. Open the [registry file for installation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/brave/install.reg) and save it (`Ctrl+S`) anywhere on your computer.
 2. In the File Explorer, right-click the file and select Open with > Registry Editor.
 3. Follow the prompts to install the registry keys to the Windows Registry.
 4. Restart Brave.
 
-To remove the custom configuration, follow the same steps with the [registry file for uninstallation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/da2666895a89e767bb50918edcfeea31c216f2cd/brave/uninstall.reg). This removes the policy values named in the installation file, including any that have since been changed. It leaves unrelated values and subkeys in place. Export existing policies before installing if you need to restore earlier values.
+To remove the custom configuration, follow the same steps with the [registry file for uninstallation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/brave/uninstall.reg). This removes the policy values named in the installation file, including any that have since been changed. It leaves unrelated values and subkeys in place. Export existing policies before installing if you need to restore earlier values.
 
 ### macOS installation
 
-1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/da2666895a89e767bb50918edcfeea31c216f2cd/brave/brave.mobileconfig) and save it (`Command+S`) anywhere on your computer.
+1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/brave/brave.mobileconfig) and save it (`Command+S`) anywhere on your computer.
 2. In the Finder, open the configuration file you downloaded. You should see a prompt that the profile is ready for review.
 3. Open the System Settings application (Apple menu > System Settings) and navigate to General > Device Management. If you are on macOS 12 Monterey or an older version, the application is called System Preferences, and you need to open the Profiles section.
 4. Double-click on the 'Brave Browser settings' configuration, then click the Install button and follow the prompts.
@@ -36,7 +36,7 @@ If you used the script, use its removal option to restore any `.jtb-backup` file
 
 ### Linux installation for system package
 
-1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/da2666895a89e767bb50918edcfeea31c216f2cd/brave/managed_policies.json) and save it (`Ctrl+S`) anywhere on your computer. Make sure the file is called "managed_policies.json" (without the quotes).
+1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/brave/managed_policies.json) and save it (`Ctrl+S`) anywhere on your computer. Make sure the file is called "managed_policies.json" (without the quotes).
 2. Open a new Terminal window in the directory where the file is located. For example, if it's in your Downloads folder, open a Terminal and run `cd ~/Downloads` to switch to the Downloads directory.
 3. Back up any existing file with the same name before copying. Create the managed policies directory with this command:
 ```shell
@@ -71,13 +71,13 @@ These are the policy settings in the Just the Browser configuration file.
 | BraveStatsPingEnabled | A lightweight signal used to count active daily/monthly users. Disabling this stops the browser from announcing its presence to Brave's update servers. |
 | BraveTalkDisabled | Disables prompts for [Brave Talk](https://support.brave.app/hc/en-us/articles/4409911973261-How-do-I-use-Brave-Talk) service. It can still be accessed from `talk.brave.com`. |
 | BraveWebDiscoveryEnabled | Prevents sending "some anonymous data about searches and web page visits made within the Brave Browser" [for Brave Search](https://support.brave.app/hc/en-us/articles/4409406835469-What-is-the-Web-Discovery-Project). |
-| DnsOverHttpsMode | Keeps [DNS-over-HTTPS](/#does-this-disable-dns-over-https) in automatic mode. Without this setting, Brave turns it off when any policy is installed. The browser locks this setting. |
+| DnsOverHttpsMode | Keeps [DNS-over-HTTPS](https://github.com/KenShinNguyen/just-the-browser/blob/main/index.md#does-this-disable-dns-over-https) in automatic mode. Without this setting, Brave turns it off when any policy is installed. The browser locks this setting. |
 | MetricsReportingEnabled | Turns off usage statistics and crash reports. |
 | UrlKeyedAnonymizedDataCollectionEnabled | Stops Brave from sending the addresses of pages you visit to improve searches and browsing. |
 | FeedbackSurveysEnabled | Turns off in-browser surveys. |
 | DomainReliabilityAllowed | Stops Brave from sending connection reliability reports for Google sites. |
 
-The `strict` preset adds these settings. They are not part of the default profile because they can break websites or remove useful features. See the [preset guide](/chromium/).
+The `strict` preset adds these settings. They are not part of the default profile because they can break websites or remove useful features. See the [preset guide](https://github.com/KenShinNguyen/just-the-browser/blob/main/chromium/README.md).
 
 | Feature | Information |
 | ------- | ----------- |
