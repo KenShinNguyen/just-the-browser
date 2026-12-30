@@ -10,18 +10,18 @@ You can check which policies are applied in Microsoft Edge by navigating to the 
 
 ### Windows installation
 
-1. Open the [registry file for installation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/edge/install.reg) and save it (`Ctrl+S`) anywhere on your computer.
+1. Open the [registry file for installation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/05a1bf91cf9bd761461d24a53b498e7e34a86453/edge/install.reg) and save it (`Ctrl+S`) anywhere on your computer.
 2. In the File Explorer, right-click the file and select Open with > Registry Editor.
 3. Follow the prompts to install the registry keys to the Windows Registry.
 4. Restart Edge.
 
-To remove the custom configuration, follow the same steps with the [registry file for uninstallation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/edge/uninstall.reg). This removes the policy values named in the installation file, including any that have since been changed. It leaves unrelated values and subkeys in place. Export existing policies before installing if you need to restore earlier values.
+To remove the custom configuration, follow the same steps with the [registry file for uninstallation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/05a1bf91cf9bd761461d24a53b498e7e34a86453/edge/uninstall.reg). This removes the policy values named in the installation file, including any that have since been changed. It leaves unrelated values and subkeys in place. Export existing policies before installing if you need to restore earlier values.
 
 ### macOS installation
 
 The macOS configuration file applies to all versions of Edge. This includes Edge stable, Edge Beta, Edge Dev, and Edge Canary.
 
-1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/edge/edge.mobileconfig) and save it (`Command+S`) anywhere on your computer.
+1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/05a1bf91cf9bd761461d24a53b498e7e34a86453/edge/edge.mobileconfig) and save it (`Command+S`) anywhere on your computer.
 2. In the Finder, open the configuration file you downloaded. You should see a prompt that the profile is ready for review.
 3. Open the System Settings application (Apple menu > System Settings) and navigate to General > Device Management. If you are on macOS 12 Monterey or an older version, the application is called System Preferences, and you need to open the Profiles section.
 4. Double-click on the 'Microsoft Edge settings' configuration, then click the Install button and follow the prompts.
@@ -54,6 +54,7 @@ These are the policy settings in the Just the Browser configuration file.
 | DefaultBrowserSettingEnabled | Prevents Edge from asking to be the default web browser in notifications. |
 | DefaultBrowserSettingsCampaignEnabled | Prevents prompt to set Bing as the default search engine, and Edge as the default web browser. |
 | DiagnosticData | Turns off all diagnostic data reporting. |
+| AlternateErrorPagesEnabled | Stops Edge from using a web service to suggest similar pages when an address cannot be found. |
 | EdgeShoppingAssistantEnabled | Turns off shopping features such as price comparison, coupons, rebates, and express checkout. |
 | Microsoft365CopilotChatIconEnabled | Hides the Copilot button in the browser toolbar. |
 | ShowAcrobatSubscriptionButton | Hides the 'Edit with Acrobat' button when viewing PDFs. |
@@ -64,7 +65,6 @@ These are the policy settings in the Just the Browser configuration file.
 | VisualSearchEnabled | Turns off the menu that appears when hovering the mouse over any image. Also turns off the visual search options in the context menu and sidebar search. |
 | EdgeHistoryAISearchEnabled | Turns off AI-enhanced search in the browsing history. |
 | CopilotAddressBarSuggestionsEnabled | Turns off Copilot chat suggestions in the address bar. |
-| AllowBrowsingWithCopilot| Blocks the Browsing with Copilot feature. |
 | PersonalizationReportingEnabled | Prevents Microsoft from collecting a user's Microsoft Edge browsing history, favorites and collections, usage, and other browsing data to be used for personalizing advertising, search, news, Microsoft Edge, and other Microsoft services. |
 | SearchbarAllowed | Blocks the floating [Edge Search Bar](https://www.microsoft.com/en-us/edge/features/edge-search-bar), accessible from the "More tools" menu and the `Win+Shift+F` keyboard shortcut. If it's opened, Edge continues running in the background after all windows are closed. |
 | PinningWizardAllowed | Blocks Microsoft Edge from suggesting sites to pin to the Windows taskbar. Manually pinning sites is still allowed. |
@@ -83,6 +83,7 @@ The `strict` preset adds these settings. They are not part of the default profil
 | SearchSuggestEnabled | Stops sending what you type in the address bar for search suggestions. |
 | MicrosoftEditorProofingEnabled | Turns off Microsoft Editor's online spelling and grammar checks. |
 | WebRtcLocalhostIpHandling | Limits WebRTC to the default public interface, so websites cannot see local IP addresses. This can affect some calls. |
+| TrackingPrevention | Sets tracking prevention to Strict and locks it. Some websites can stop working. |
 | NetworkPredictionOptions | Turns off DNS prefetching, preconnection and page preloading. This can slow page loads. Also part of `privacy`. |
 
 ### Documentation

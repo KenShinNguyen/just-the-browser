@@ -41,14 +41,13 @@
       "AIModeSettings": 1,
       "GeminiSettings": 1,
       "HelpMeWriteSettings": 2,
-      "HistorySearchSettings": 2,
       "TabCompareSettings": 2,
-      "HelpMeReadSettings": 2,
-      "FindsSettings": 2,
       "ThirdPartyAiChatSettings": 1,
       "CreateThemesSettings": 2,
-      "AutofillPredictionSettings": 2,
-      "TryOnYouSettings": 2
+      "AutofillGenAiSettings": 2,
+      "TryOnYouSettings": 2,
+      "AutomatedPasswordChangeSettings": 2,
+      "BuiltInAIAPIsEnabled": false
     },
     "minimal": {
       "ChromeSuggestionsSettings": 1,
@@ -56,7 +55,11 @@
       "PromotionsEnabled": false
     },
     "privacy": {
-      "SearchContentSharingSettings": 1
+      "SearchContentSharingSettings": 1,
+      "SafeBrowsingSurveysEnabled": false
+    },
+    "strict": {
+      "HttpsOnlyMode": "force_balanced_enabled"
     }
   },
   "edge": {
@@ -92,7 +95,6 @@
       "VisualSearchEnabled": false,
       "EdgeHistoryAISearchEnabled": false,
       "CopilotAddressBarSuggestionsEnabled": false,
-      "AllowBrowsingWithCopilot": false,
       "CopilotCoworkToolActionsEnabled": false,
       "RemixAvailability": 0,
       "BlueprintGWAAvailability": 0,
@@ -102,27 +104,34 @@
       "AutoImportAtFirstRun": 4,
       "ImportOnEachLaunch": false,
       "DiagnosticData": 0,
-      "PersonalizationReportingEnabled": false
+      "PersonalizationReportingEnabled": false,
+      "AlternateErrorPagesEnabled": false
     },
     "strict": {
       "MicrosoftEditorProofingEnabled": false,
-      "WebRtcLocalhostIpHandling": "default_public_interface_only"
+      "WebRtcLocalhostIpHandling": "default_public_interface_only",
+      "TrackingPrevention": 3
     }
   },
   "brave": {
     "no-ai": {
-      "BraveAIChatEnabled": false
+      "BraveAIChatEnabled": false,
+      "BraveLocalAIEnabled": false
     },
     "minimal": {
       "BraveNewsDisabled": true,
       "BraveRewardsDisabled": true,
       "BraveWalletDisabled": true,
-      "BraveTalkDisabled": true
+      "BraveTalkDisabled": true,
+      "BraveVPNDisabled": true
     },
     "privacy": {
       "BraveP3AEnabled": false,
       "BraveStatsPingEnabled": false,
       "BraveWebDiscoveryEnabled": false
+    },
+    "strict": {
+      "DefaultBraveHttpsUpgradeSetting": 2
     }
   },
   "firefox": {
@@ -135,10 +144,15 @@
       "FirefoxHome": {
         "SponsoredStories": false,
         "SponsoredTopSites": false,
-        "Stories": false
+        "Stories": false,
+        "Weather": false
       },
       "FirefoxSuggest": {
-        "SponsoredSuggestions": false
+        "SponsoredSuggestions": false,
+        "OnlineEnabled": false
+      },
+      "UserMessaging": {
+        "MoreFromMozilla": false
       }
     },
     "no-ai": {
@@ -200,7 +214,19 @@
       "EnableTrackingProtection": {
         "Category": "strict"
       },
-      "SearchSuggestEnabled": false
+      "SearchSuggestEnabled": false,
+      "HttpsOnlyMode": "enabled"
     }
+  },
+  "retired": {
+    "chrome": [
+      "AutofillPredictionSettings",
+      "FindsSettings",
+      "HelpMeReadSettings",
+      "HistorySearchSettings"
+    ],
+    "edge": [
+      "AllowBrowsingWithCopilot"
+    ]
   }
 }

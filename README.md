@@ -65,7 +65,7 @@ bash tests/recovery.sh   # Linux
 pwsh -NoProfile -File tests/installer.ps1
 ```
 
-CI also runs `tests/chrome.cjs`, which loads each Chrome preset in a real Chrome on Linux. It fails if Chrome rejects a setting or turns DNS-over-HTTPS off.
+CI also runs `tests/browser.cjs`, which loads each preset in a real Chrome and Brave on Linux, and in a real Edge on Windows. It fails if the browser rejects a setting or turns DNS-over-HTTPS off. The Edge check installs and restores real policies with `main.ps1`, so only run `tests/edge.ps1` on a disposable machine.
 
 Use `npm start` to preview the website.
 

@@ -79,8 +79,6 @@
 			<false/>
 			<key>CopilotAddressBarSuggestionsEnabled</key>
 			<false/>
-			<key>AllowBrowsingWithCopilot</key>
-			<false/>
 			<key>CopilotCoworkToolActionsEnabled</key>
 			<false/>
 			<key>RemixAvailability</key>
@@ -96,6 +94,8 @@
 			<key>DiagnosticData</key>
 			<integer>0</integer>
 			<key>PersonalizationReportingEnabled</key>
+			<false/>
+			<key>AlternateErrorPagesEnabled</key>
 			<false/>
 		</dict>
 		<dict>
@@ -173,8 +173,6 @@
 			<false/>
 			<key>CopilotAddressBarSuggestionsEnabled</key>
 			<false/>
-			<key>AllowBrowsingWithCopilot</key>
-			<false/>
 			<key>CopilotCoworkToolActionsEnabled</key>
 			<false/>
 			<key>RemixAvailability</key>
@@ -190,6 +188,8 @@
 			<key>DiagnosticData</key>
 			<integer>0</integer>
 			<key>PersonalizationReportingEnabled</key>
+			<false/>
+			<key>AlternateErrorPagesEnabled</key>
 			<false/>
 		</dict>
 		<dict>
@@ -267,8 +267,6 @@
 			<false/>
 			<key>CopilotAddressBarSuggestionsEnabled</key>
 			<false/>
-			<key>AllowBrowsingWithCopilot</key>
-			<false/>
 			<key>CopilotCoworkToolActionsEnabled</key>
 			<false/>
 			<key>RemixAvailability</key>
@@ -284,6 +282,8 @@
 			<key>DiagnosticData</key>
 			<integer>0</integer>
 			<key>PersonalizationReportingEnabled</key>
+			<false/>
+			<key>AlternateErrorPagesEnabled</key>
 			<false/>
 		</dict>
 		<dict>
@@ -361,8 +361,6 @@
 			<false/>
 			<key>CopilotAddressBarSuggestionsEnabled</key>
 			<false/>
-			<key>AllowBrowsingWithCopilot</key>
-			<false/>
 			<key>CopilotCoworkToolActionsEnabled</key>
 			<false/>
 			<key>RemixAvailability</key>
@@ -378,6 +376,8 @@
 			<key>DiagnosticData</key>
 			<integer>0</integer>
 			<key>PersonalizationReportingEnabled</key>
+			<false/>
+			<key>AlternateErrorPagesEnabled</key>
 			<false/>
 		</dict>
 	</array>

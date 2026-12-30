@@ -41,22 +41,20 @@
 			<integer>1</integer>
 			<key>HelpMeWriteSettings</key>
 			<integer>2</integer>
-			<key>HistorySearchSettings</key>
-			<integer>2</integer>
 			<key>TabCompareSettings</key>
-			<integer>2</integer>
-			<key>HelpMeReadSettings</key>
-			<integer>2</integer>
-			<key>FindsSettings</key>
 			<integer>2</integer>
 			<key>ThirdPartyAiChatSettings</key>
 			<integer>1</integer>
 			<key>CreateThemesSettings</key>
 			<integer>2</integer>
-			<key>AutofillPredictionSettings</key>
+			<key>AutofillGenAiSettings</key>
 			<integer>2</integer>
 			<key>TryOnYouSettings</key>
 			<integer>2</integer>
+			<key>AutomatedPasswordChangeSettings</key>
+			<integer>2</integer>
+			<key>BuiltInAIAPIsEnabled</key>
+			<false/>
 			<key>ChromeSuggestionsSettings</key>
 			<integer>1</integer>
 			<key>ShoppingListEnabled</key>
@@ -65,6 +63,8 @@
 			<false/>
 			<key>SearchContentSharingSettings</key>
 			<integer>1</integer>
+			<key>SafeBrowsingSurveysEnabled</key>
+			<false/>
 		</dict>
 	</array>
 	<key>PayloadDisplayName</key>

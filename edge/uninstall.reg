@@ -32,7 +32,6 @@ Windows Registry Editor Version 5.00
 "VisualSearchEnabled"=-
 "EdgeHistoryAISearchEnabled"=-
 "CopilotAddressBarSuggestionsEnabled"=-
-"AllowBrowsingWithCopilot"=-
 "CopilotCoworkToolActionsEnabled"=-
 "RemixAvailability"=-
 "BlueprintGWAAvailability"=-
@@ -41,3 +40,5 @@ Windows Registry Editor Version 5.00
 "ImportOnEachLaunch"=-
 "DiagnosticData"=-
 "PersonalizationReportingEnabled"=-
+"AlternateErrorPagesEnabled"=-
+"AllowBrowsingWithCopilot"=-

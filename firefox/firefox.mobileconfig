@@ -33,10 +33,19 @@
 				<false/>
 				<key>Stories</key>
 				<false/>
+				<key>Weather</key>
+				<false/>
 			</dict>
 			<key>FirefoxSuggest</key>
 			<dict>
 				<key>SponsoredSuggestions</key>
+				<false/>
+				<key>OnlineEnabled</key>
+				<false/>
+			</dict>
+			<key>UserMessaging</key>
+			<dict>
+				<key>MoreFromMozilla</key>
 				<false/>
 			</dict>
 			<key>GenerativeAI</key>
@@ -154,10 +163,19 @@
 				<false/>
 				<key>Stories</key>
 				<false/>
+				<key>Weather</key>
+				<false/>
 			</dict>
 			<key>FirefoxSuggest</key>
 			<dict>
 				<key>SponsoredSuggestions</key>
+				<false/>
+				<key>OnlineEnabled</key>
+				<false/>
+			</dict>
+			<key>UserMessaging</key>
+			<dict>
+				<key>MoreFromMozilla</key>
 				<false/>
 			</dict>
 			<key>GenerativeAI</key>
@@ -275,10 +293,19 @@
 				<false/>
 				<key>Stories</key>
 				<false/>
+				<key>Weather</key>
+				<false/>
 			</dict>
 			<key>FirefoxSuggest</key>
 			<dict>
 				<key>SponsoredSuggestions</key>
+				<false/>
+				<key>OnlineEnabled</key>
+				<false/>
+			</dict>
+			<key>UserMessaging</key>
+			<dict>
+				<key>MoreFromMozilla</key>
 				<false/>
 			</dict>
 			<key>GenerativeAI</key>

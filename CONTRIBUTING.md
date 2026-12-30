@@ -8,7 +8,7 @@ Do you want to help improve Just the Browser? Here's what you need to know.
 
 If you are contributing updates to the browser configuration settings, your changes should be synchronized across the configuration files for all platforms. In the browser's directory (e.g. `chrome` or `firefox`):
 
-1. Edit `policies/catalog.json`. Reserve the common layer for shared Chromium policies and keep vendor keys in their own section.
+1. Edit `policies/catalog.json`. Reserve the common layer for shared Chromium policies and keep vendor keys in their own section. When you remove a setting, add its name to `retired`, so `uninstall.reg` still removes it for people who already have it.
 2. Run `python3 jtb.py generate` to produce registry files, managed JSON and macOS profiles. Keep profile identity metadata in `policies/profiles.json`.
 3. Update the browser guide and test the relevant presets.
 

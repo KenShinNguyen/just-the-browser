@@ -11,10 +11,12 @@ Windows Registry Editor Version 5.00
 "FeedbackSurveysEnabled"=dword:00000000
 "DomainReliabilityAllowed"=dword:00000000
 "BraveAIChatEnabled"=dword:00000000
+"BraveLocalAIEnabled"=dword:00000000
 "BraveNewsDisabled"=dword:00000001
 "BraveRewardsDisabled"=dword:00000001
 "BraveWalletDisabled"=dword:00000001
 "BraveTalkDisabled"=dword:00000001
+"BraveVPNDisabled"=dword:00000001
 "BraveP3AEnabled"=dword:00000000
 "BraveStatsPingEnabled"=dword:00000000
 "BraveWebDiscoveryEnabled"=dword:00000000

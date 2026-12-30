@@ -39,6 +39,7 @@ jobs:
 
   chrome:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,5 +51,40 @@ jobs:
             python3 jtb.py export chrome --preset "$preset" --out "$RUNNER_TEMP/$preset"
             file="$RUNNER_TEMP/$preset/managed_policies.json"
             sudo install -D -m 0644 "$file" /etc/opt/chrome/policies/managed/managed_policies.json
-            node tests/chrome.cjs google-chrome "$file"
+            node tests/browser.cjs google-chrome "$file"
           done
+
+  brave:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Brave from its official repository
+        run: |
+          sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+          sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
+          sudo apt-get update
+          sudo apt-get install -y brave-browser
+      - name: Load each preset
+        run: |
+          for preset in full strict minimal privacy no-ai; do
+            python3 jtb.py export brave --preset "$preset" --out "$RUNNER_TEMP/$preset"
+            file="$RUNNER_TEMP/$preset/managed_policies.json"
+            sudo install -D -m 0644 "$file" /etc/brave/policies/managed/managed_policies.json
+            node tests/browser.cjs brave-browser "$file"
+          done
+
+  edge:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install, load and restore each preset in the preinstalled Edge
+        shell: powershell
+        run: ./tests/edge.ps1

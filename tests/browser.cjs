@@ -1,14 +1,10 @@
-// Check that a real Chrome accepts an installed profile and keeps DNS-over-HTTPS on.
-// Usage: node tests/chrome.cjs <chrome binary> <policy file>
-// Install the file in Chrome's managed policy folder first. Needs Node.js 22 or later.
+// Check that a real Chrome, Brave or Edge accepts an installed profile and keeps DNS-over-HTTPS on.
+// Usage: node tests/browser.cjs <browser binary> <policy file>
+// Install the same settings for the browser first. Needs Node.js 22 or later.
 const { spawn } = require('node:child_process');
 const { mkdtempSync, readFileSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
-
-// Settings from upstream that Chrome 159 for Linux does not recognize. Do not add
-// new entries without checking the policy list, since these have no effect.
-const KNOWN_UNKNOWN = ['FindsSettings', 'HelpMeReadSettings', 'HistorySearchSettings'];
 
 const READ_POLICIES = `(async () => {
   const { addWebUiListener } = await import('chrome://resources/js/cr.js');
@@ -19,8 +15,15 @@ const READ_POLICIES = `(async () => {
 })()`;
 const READ_DNS = `(async () => {
   const { sendWithPromise } = await import('chrome://resources/js/cr.js');
-  return sendWithPromise('getSecureDnsSetting');
+  return (await sendWithPromise('getSecureDnsSetting')).mode;
 })()`;
+// Edge has no getSecureDnsSetting. Its preference only counts when a policy enforces it,
+// because it still says automatic when Edge turns DNS-over-HTTPS off by itself.
+const READ_EDGE_DNS = `new Promise(resolve => {
+  chrome.settingsPrivate.getPref('dns_over_https.mode', pref => {
+    resolve(pref.enforcement === 'ENFORCED' ? pref.value : 'not set by policy');
+  });
+})`;
 
 function timeout(ms, what) {
   return new Promise((_, reject) => setTimeout(reject, ms, new Error('Timed out: ' + what)).unref());
@@ -44,7 +47,7 @@ function connect(url) {
   });
   return new Promise((resolve, reject) => {
     socket.onopen = () => resolve(send);
-    socket.onerror = () => reject(new Error('Could not connect to Chrome'));
+    socket.onerror = () => reject(new Error('Could not connect to the browser'));
   });
 }
 
@@ -54,7 +57,8 @@ async function readPage(send, url, expression) {
   for (let attempt = 0; attempt < 50; attempt++) {
     const { result } = await send('Runtime.evaluate',
       { expression: 'location.href + document.readyState' }, sessionId);
-    if (result.value.startsWith(url) && result.value.endsWith('complete')) break;
+    // Edge shows chrome:// addresses as edge://.
+    if (/^(chrome|edge):.*complete$/.test(result.value)) break;
     await new Promise(resolve => setTimeout(resolve, 200));
   }
   const { result, exceptionDetails } = await send('Runtime.evaluate',
@@ -70,61 +74,65 @@ function same(first, second) {
 function problems(expected, sections, dns) {
   const found = Object.assign({}, ...Object.values(sections.policyGroups).map(section => section.policies));
   const errors = [];
-  let ignored = 0;
   for (const [name, value] of Object.entries(expected)) {
     const policy = found[name];
     if (!policy) {
       errors.push(name + ': not loaded');
     } else if (policy.error) {
-      if (KNOWN_UNKNOWN.includes(name)) {
-        ignored++;
-        console.log('No effect: ' + name + ': ' + policy.error);
-      } else {
-        errors.push(name + ': ' + policy.error);
-      }
+      errors.push(name + ': ' + policy.error);
     } else if (!same(policy.value, value)) {
-      errors.push(name + ': Chrome uses ' + JSON.stringify(policy.value));
+      errors.push(name + ': the browser uses ' + JSON.stringify(policy.value));
     } else if (policy.deprecated) {
-      console.log('::warning::' + name + ' is deprecated in this version of Chrome');
+      console.log('::warning::' + name + ' is deprecated in this version');
     }
   }
-  if (dns.mode !== 'automatic') errors.push('DNS-over-HTTPS is ' + dns.mode);
-  return { errors, accepted: Object.keys(expected).length - ignored };
+  if (dns !== 'automatic') errors.push('DNS-over-HTTPS is ' + dns);
+  return errors;
 }
 
 async function main([binary, file]) {
-  if (!file) throw new Error('Usage: node tests/chrome.cjs <chrome binary> <policy file>');
+  if (!file) throw new Error('Usage: node tests/browser.cjs <browser binary> <policy file>');
   const expected = JSON.parse(readFileSync(file, 'utf8'));
-  const profile = mkdtempSync(join(tmpdir(), 'jtb-chrome-'));
+  const profile = mkdtempSync(join(tmpdir(), 'jtb-browser-'));
   const args = ['--headless=new', '--remote-debugging-port=0', '--no-first-run', '--lang=en-US',
     '--user-data-dir=' + profile, 'about:blank'];
-  if (process.getuid() === 0) args.unshift('--no-sandbox');
-  const chrome = spawn(binary, args, { stdio: ['ignore', 'ignore', 'pipe'] });
-  const closed = new Promise(resolve => chrome.on('close', resolve));
+  if (process.getuid?.() === 0) args.unshift('--no-sandbox');
+  // Some Linux packages start the browser from a wrapper script, so stop the whole process group.
+  const group = process.platform !== 'win32';
+  const browser = spawn(binary, args, { detached: group, stdio: ['ignore', 'ignore', 'pipe'] });
+  const closed = new Promise(resolve => browser.on('close', resolve));
   try {
-    const url = await Promise.race([timeout(30000, 'starting Chrome'), new Promise((resolve, reject) => {
+    const url = await Promise.race([timeout(30000, 'starting the browser'), new Promise((resolve, reject) => {
       let log = '';
-      chrome.on('error', reject);
-      chrome.on('close', () => reject(new Error('Chrome stopped early:\n' + log)));
-      chrome.stderr.on('data', data => {
+      browser.on('error', reject);
+      browser.on('close', () => reject(new Error('The browser stopped early:\n' + log)));
+      browser.stderr.on('data', data => {
         log += data;
         const match = log.match(/DevTools listening on (ws:\S+)/);
         if (match) resolve(match[1]);
       });
     })]);
-    const { errors, accepted } = await Promise.race([timeout(30000, 'reading settings'), (async () => {
+    const errors = await Promise.race([timeout(30000, 'reading settings'), (async () => {
       const send = await connect(url);
-      console.log((await send('Browser.getVersion')).product + ', ' + file);
+      const { product } = await send('Browser.getVersion');
+      console.log(product + ', ' + file);
       const policies = await readPage(send, 'chrome://policy/', READ_POLICIES);
-      const dns = await readPage(send, 'chrome://settings/security', READ_DNS);
+      const dns = product.startsWith('Edg/')
+        ? await readPage(send, 'edge://settings', READ_EDGE_DNS)
+        : await readPage(send, 'chrome://settings/security', READ_DNS);
       return problems(expected, policies, dns);
     })()]);
     if (errors.length) throw new Error(errors.join('\n'));
-    console.log('Chrome accepted ' + accepted + ' settings and DNS-over-HTTPS stays on');
+    console.log('Accepted ' + Object.keys(expected).length + ' settings and DNS-over-HTTPS stays on');
   } finally {
-    chrome.kill();
+    try {
+      if (group && browser.pid) process.kill(-browser.pid, 'SIGTERM');
+      else browser.kill();
+    } catch (error) {
+      if (error.code !== 'ESRCH') throw error;
+    }
     await closed;
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
   }
 }
 

@@ -10,16 +10,16 @@ You can check which policies are applied in Google Chrome by navigating to the `
 
 ### Windows installation
 
-1. Open the [registry file for installation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/chrome/install.reg) and save it (`Ctrl+S`) anywhere on your computer.
+1. Open the [registry file for installation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/05a1bf91cf9bd761461d24a53b498e7e34a86453/chrome/install.reg) and save it (`Ctrl+S`) anywhere on your computer.
 2. In the File Explorer, right-click the file and select Open with > Registry Editor.
 3. Follow the prompts to install the registry keys to the Windows Registry.
 4. Restart Chrome.
 
-To remove the custom configuration, follow the same steps with the [registry file for uninstallation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/chrome/uninstall.reg). This removes the policy values named in the installation file, including any that have since been changed. It leaves unrelated values and subkeys in place. Export existing policies before installing if you need to restore earlier values.
+To remove the custom configuration, follow the same steps with the [registry file for uninstallation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/05a1bf91cf9bd761461d24a53b498e7e34a86453/chrome/uninstall.reg). This removes the policy values named in the installation file, including any that have since been changed. It leaves unrelated values and subkeys in place. Export existing policies before installing if you need to restore earlier values.
 
 ### macOS installation
 
-1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/chrome/chrome.mobileconfig) and save it (`Command+S`) anywhere on your computer.
+1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/05a1bf91cf9bd761461d24a53b498e7e34a86453/chrome/chrome.mobileconfig) and save it (`Command+S`) anywhere on your computer.
 2. In the Finder, open the configuration file you downloaded. You should see a prompt that the profile is ready for review.
 3. Open the System Settings application (Apple menu > System Settings) and navigate to General > Device Management. If you are on macOS 12 Monterey or an older version, the application is called System Preferences, and you need to open the Profiles section.
 4. Double-click on the 'Google Chrome settings' configuration, then click the Install button and follow the prompts.
@@ -34,7 +34,7 @@ If you used the script, use its removal option to restore any `.jtb-backup` file
 
 Follow these instructions if you are using the [Chromium Web Browser Flatpak package](https://flathub.org/en/apps/org.chromium.Chromium).
 
-1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/chromium/managed_policies.json) and save it (`Ctrl+S`) anywhere on your computer. Make sure the file is called "managed_policies.json" (without the quotes).
+1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/05a1bf91cf9bd761461d24a53b498e7e34a86453/chromium/managed_policies.json) and save it (`Ctrl+S`) anywhere on your computer. Make sure the file is called "managed_policies.json" (without the quotes).
 2. Open a new Terminal window in the directory where the file is located. For example, if it's in your Downloads folder, open a Terminal and run `cd ~/Downloads` to switch to the Downloads directory.
 3. Find your Flatpak architecture and save it as a variable:
 ```shell
@@ -63,7 +63,7 @@ These instructions work for both Chromium and Google Chrome. You can check what 
 
 If you're not sure which `policies` directory path to use for Chromium, you can just create both of them.
 
-1. Open the [Google Chrome configuration](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/chrome/managed_policies.json) or the [Chromium configuration](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/chromium/managed_policies.json) and save it (`Ctrl+S`) anywhere on your computer. Make sure the file is called "managed_policies.json" (without the quotes).
+1. Open the [Google Chrome configuration](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/05a1bf91cf9bd761461d24a53b498e7e34a86453/chrome/managed_policies.json) or the [Chromium configuration](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/05a1bf91cf9bd761461d24a53b498e7e34a86453/chromium/managed_policies.json) and save it (`Ctrl+S`) anywhere on your computer. Make sure the file is called "managed_policies.json" (without the quotes).
 2. Open a new Terminal window in the directory where the file is located. For example, if it's in your Downloads folder, open a Terminal and run `cd ~/Downloads` to switch to the Downloads directory.
 3. Create the managed policies directory with one of the below commands.
     - For Google Chrome: `sudo mkdir -p /etc/opt/chrome/policies/managed`
@@ -106,17 +106,16 @@ These are the policy settings in the Just the Browser configuration file.
 | GeminiSettings | Blocks most Gemini AI integrations in Chrome, such as automated browsing. |
 | GenAILocalFoundationalModelSettings | Prevents the local AI model from being downloaded. |
 | HelpMeWriteSettings | Turns off the Help Me Write feature powered by AI models. |
-| HistorySearchSettings | Turns off AI History Search. |
 | TabCompareSettings | Turns off the AI-powered Tab Compare feature. |
 | BuiltInDnsClientEnabled | Forces Chrome to use the host operating system's DNS client instead of the built-in DNS client. This has no effect when using DNS-over-HTTPS. |
 | DefaultBrowserSettingEnabled | Prevents Chrome from checking if it's the default browser and showing notifications about it. |
 | DevToolsGenAiSettings | Turns off debugging in the Dev Tools powered by generative AI models. |
 | SearchContentSharingSettings | Disables the "Ask Google" button in the address bar, the "Search this tab with Google Lens" context menu option, and other features for sharing the current page to Google AI Mode and Lens. |
-| HelpMeReadSettings | Turns off the Help Me Read feature powered by AI models. |
-| AutofillPredictionSettings | Blocks Chrome from using generative AI to better understand forms and help fill more fields. |
 | ChromeSuggestionsSettings | Turns off suggestions for AI capabilities. |
-| FindsSettings | Turns off the AI-based feature that helps you search for and understand content on the current web page. |
 | ThirdPartyAiChatSettings | Blocks AI Mode integrations from any third-party search engine set as the browser's default search. |
+| AutofillGenAiSettings | Stops autofill from sending form structure to Google for generative AI, and turns off Find and Fill with Gemini. Replaces `AutofillPredictionSettings` in Chrome 156 and later. |
+| AutomatedPasswordChangeSettings | Turns off the AI feature that changes passwords on websites for you. The password manager still works. |
+| BuiltInAIAPIsEnabled | Blocks web pages from using the AI APIs built into Chrome, such as the LanguageModel and Summarization APIs. |
 | ShoppingListEnabled | Turns off the [shopping list and price tracking](https://support.google.com/chrome/answer/11625545) features. |
 | PromotionsEnabled | Blocks product promotional content, "including the welcome pages that help users sign in to Google Chrome, set Google Chrome as users' default browser, or otherwise inform them of product features." |
 | TryOnYouSettings | Turns off the ability to "virtually try on clothing images found on the web," and use input and ouput for model training. |
@@ -124,6 +123,7 @@ These are the policy settings in the Just the Browser configuration file.
 | MetricsReportingEnabled | Turns off usage statistics and crash reports. |
 | UrlKeyedAnonymizedDataCollectionEnabled | Stops Chrome from sending the addresses of pages you visit to improve searches and browsing. |
 | FeedbackSurveysEnabled | Turns off in-browser surveys. |
+| SafeBrowsingSurveysEnabled | Turns off surveys about Safe Browsing. Safe Browsing stays on. |
 | DomainReliabilityAllowed | Stops Chrome from sending connection reliability reports for Google sites. |
 
 The `strict` preset adds these settings. They are not part of the default profile because they can break websites or remove useful features. See the [preset guide](https://github.com/KenShinNguyen/just-the-browser/blob/main/chromium/README.md).
@@ -134,6 +134,7 @@ The `strict` preset adds these settings. They are not part of the default profil
 | SearchSuggestEnabled | Stops sending what you type in the address bar for search suggestions. |
 | SpellCheckServiceEnabled | Turns off the online spell check. Local spell check still works. |
 | WebRtcIPHandling | Limits WebRTC to the default public interface, so websites cannot see local IP addresses. This can affect some calls. |
+| HttpsOnlyMode | Upgrades every page to HTTPS and warns before opening most sites without it. The browser locks this setting. |
 | NetworkPredictionOptions | Turns off DNS prefetching, preconnection and page preloading. This can slow page loads. Also part of `privacy`. |
 
 ### Documentation
