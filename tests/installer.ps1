@@ -15,7 +15,14 @@ $script:answer = ''
 $script:corrupt = $false
 $script:downloads = 0
 $script:files = @()
-function Read-Host { return $script:answer }
+function Read-Host($Prompt) {
+    if ($Prompt -notmatch "\b($($Roots.Keys -join '|'))\b") { throw "Prompt does not name the browser: $Prompt" }
+    return $script:answer
+}
+function Get-Fixture($Target) {
+    if ($Target -eq 'floorp') { return 'firefox/install.reg' }
+    return "$Target/install.reg"
+}
 function Invoke-WebRequest {
     param($Uri, $OutFile, [switch]$UseBasicParsing)
     $script:downloads++
@@ -38,7 +45,8 @@ try {
     $script:answer = 'yes'
     foreach ($target in $Roots.Keys) {
         $key = 'SOFTWARE\Policies\' + $Roots[$target]
-        $first = @(Read-Policy $target "$target/install.reg")[0]
+        $first = @(Read-Policy $target (Get-Fixture $target))[0]
+        if (!"$($first.Path)\".StartsWith("$key\")) { throw "$target writes to $($first.Path)" }
         $old = @{Kind='String'; Data='original'}
         Set-Value $key 'Unrelated' $old
         Set-Value $first.Path $first.Name $old
@@ -49,7 +57,7 @@ try {
             }
         }
         Invoke-BrowserPolicy $target install
-        foreach ($row in Read-Policy $target "$target/install.reg") {
+        foreach ($row in Read-Policy $target (Get-Fixture $target)) {
             if (!(Test-EqualValue $row.Applied (Get-Value $row.Path $row.Name))) { throw "Missing $($row.Name)" }
         }
         Set-Value $first.Path $first.Name @{Kind='String'; Data='modified'}
@@ -60,7 +68,7 @@ try {
         if (Get-Value $BackupPath $target) { throw 'Backup leaked' }
         if (!(Test-EqualValue $old (Get-Value $key 'Unrelated'))) { throw 'Unrelated data changed' }
         if (!(Test-EqualValue $old (Get-Value $first.Path $first.Name))) { throw 'Original missing' }
-        foreach ($row in @(Read-Policy $target "$target/install.reg") | Select-Object -Skip 1) {
+        foreach ($row in @(Read-Policy $target (Get-Fixture $target)) | Select-Object -Skip 1) {
             if (Get-Value $row.Path $row.Name) { throw 'Unrestored value' }
         }
     }

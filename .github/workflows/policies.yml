@@ -92,3 +92,15 @@ jobs:
       - name: Install, load and restore each preset in the preinstalled Edge
         shell: powershell
         run: ./tests/edge.ps1
+
+  floorp:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install, load and restore the profile in the latest Floorp
+        shell: powershell
+        run: ./tests/floorp.ps1

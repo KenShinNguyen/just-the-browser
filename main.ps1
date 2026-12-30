@@ -3,7 +3,7 @@
 # Allow alternate base URL as first command-line argument, for testing and development
 Param(
     [string]$BaseUrl,
-    [ValidateSet('brave','chrome','chromium','edge','firefox')][string]$Browser,
+    [ValidateSet('brave','chrome','chromium','edge','firefox','floorp')][string]$Browser,
     [ValidateSet('audit','dry-run','install','update','restore')][string]$Action = 'audit',
     [string]$PolicyFile
 )
@@ -34,7 +34,10 @@ $Roots = [ordered]@{
     edge = 'Microsoft\Edge'
     brave = 'BraveSoftware\Brave'
     firefox = 'Mozilla\Firefox'
+    floorp = 'Mozilla\Floorp'
 }
+# Floorp accepts the Firefox policies, but reads them from its own key.
+$Sources = @{floorp = 'firefox'}
 $BackupPath = 'SOFTWARE\JustTheBrowser\Backups'
 # END registry settings
 $ErrorActionPreference = 'Stop'
@@ -43,7 +46,9 @@ $Hive = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')
 function Read-Policy {
     param($Target, $File)
     $root = 'SOFTWARE\Policies\' + $Roots[$Target]
-    $prefix = '[HKEY_LOCAL_MACHINE\' + $root
+    $source = $Target
+    if ($Sources[$Target]) { $source = $Sources[$Target] }
+    $prefix = '[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\' + $Roots[$source]
     $section = $null
     $seen = @{}
     foreach ($line in Get-Content -LiteralPath $File -Encoding UTF8) {
@@ -200,7 +205,7 @@ function Update-Policy {
         Write-Host "$Target is already up to date."
         return
     }
-    if ($changes.Count -and (Read-Host "Apply these changes to $Target? [y/N]") -notin 'y','yes') { return }
+    if ($changes.Count -and (Read-Host "Apply these changes to ${Target}? [y/N]") -notin 'y','yes') { return }
     # Record old and new values before the first write, so an interrupted update can be
     # repeated or restored. Forget the old ones when every value is in place.
     Save-Backup $Target $all
@@ -233,7 +238,9 @@ function Invoke-BrowserPolicy {
     $temp = $null
     try {
         if (!$LocalFile) {
-            $path = "$Target/install.reg"
+            $source = $Target
+            if ($Sources[$Target]) { $source = $Sources[$Target] }
+            $path = "$source/install.reg"
             $temp = [IO.Path]::GetTempFileName()
             Invoke-WebRequest -Uri "$BaseUrl/$path" -OutFile $temp -UseBasicParsing -ErrorAction Stop
             if ($BaseUrl -ceq $DefaultUrl -and (Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $PolicyHashes[$path]) {

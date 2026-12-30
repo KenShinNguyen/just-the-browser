@@ -19,6 +19,10 @@ To remove the custom configuration, follow the same steps with the [registry fil
 
 If the custom settings are still active, you may have used the JSON file method for installation. Find your Firefox installation directory, such as `C:\Program Files\Mozilla Firefox`, and check if it contains a "distribution" directory. If you find `policies.json`, check who created it. Back it up and move it out of that directory only if you recognize it as your old installation.
 
+### Windows installation for Floorp
+
+[Floorp](https://floorp.app/) is based on Firefox and supports the same policies, but reads them from `HKLM\SOFTWARE\Policies\Mozilla\Floorp`. The registry files above only change Firefox. Use the [setup script](https://github.com/KenShinNguyen/just-the-browser#install-script) and choose `floorp` instead. To remove the settings, choose `restore`. Floorp already turns off telemetry and studies by default.
+
 ### macOS installation
 
 The macOS configuration file applies to all versions of Firefox. This includes Firefox stable, Firefox ESR, Firefox Beta, Firefox Developer Edition, and Firefox Nightly.
