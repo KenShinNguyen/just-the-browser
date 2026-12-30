@@ -97,7 +97,9 @@ async function main([binary, file]) {
   const args = ['--headless=new', '--remote-debugging-port=0', '--no-first-run', '--lang=en-US',
     '--user-data-dir=' + profile, 'about:blank'];
   if (process.getuid?.() === 0) args.unshift('--no-sandbox');
-  const browser = spawn(binary, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+  // Some Linux packages start the browser from a wrapper script, so stop the whole process group.
+  const group = process.platform !== 'win32';
+  const browser = spawn(binary, args, { detached: group, stdio: ['ignore', 'ignore', 'pipe'] });
   const closed = new Promise(resolve => browser.on('close', resolve));
   try {
     const url = await Promise.race([timeout(30000, 'starting the browser'), new Promise((resolve, reject) => {
@@ -123,7 +125,12 @@ async function main([binary, file]) {
     if (errors.length) throw new Error(errors.join('\n'));
     console.log('Accepted ' + Object.keys(expected).length + ' settings and DNS-over-HTTPS stays on');
   } finally {
-    browser.kill();
+    try {
+      if (group && browser.pid) process.kill(-browser.pid, 'SIGTERM');
+      else browser.kill();
+    } catch (error) {
+      if (error.code !== 'ESRCH') throw error;
+    }
     await closed;
     rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
   }
