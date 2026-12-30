@@ -36,3 +36,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: /bin/bash -n main.sh && plutil -lint */*.mobileconfig
+
+  chrome:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Load each preset in the preinstalled Chrome
+        run: |
+          for preset in full strict minimal privacy no-ai; do
+            python3 jtb.py export chrome --preset "$preset" --out "$RUNNER_TEMP/$preset"
+            file="$RUNNER_TEMP/$preset/managed_policies.json"
+            sudo install -D -m 0644 "$file" /etc/opt/chrome/policies/managed/managed_policies.json
+            node tests/chrome.cjs google-chrome "$file"
+          done
