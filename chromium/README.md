@@ -17,7 +17,7 @@ Different browsers can ignore a policy or use a different location. Confirm whic
 | `no-ai` | Restrict local model downloads and DevTools AI where supported. Edge skips the Chromium DevTools setting. Vendor profiles include their own AI controls. |
 | `custom` | Select one or more top-level policy names with repeated `--key`. A nested Firefox policy includes its entire group. |
 | `full` | Default profile with everything except `strict`, including `BuiltInDnsClientEnabled=false`. Network prediction is part of `full` only for Chromium. Other targets can add it via privacy, strict or custom. |
-| `strict` | Everything in `full` and `privacy`. Also block third-party cookies and turn off search suggestions and online spell check, limit WebRTC to the public interface, and use Strict tracking protection in Firefox. This can break some websites. |
+| `strict` | Everything in `full` and `privacy`. Also block third-party cookies and turn off search suggestions and online spell check, limit WebRTC to the public interface, use Strict tracking protection in Edge and Firefox, and require HTTPS with a warning page in Chrome, Brave and Firefox. This can break some websites. |
 
 Browsers turn DNS-over-HTTPS off when any policy is present. Every preset except `custom` therefore sets `DnsOverHttpsMode=automatic`, or `DNSOverHTTPS` in Firefox. With `custom`, add that key yourself. The tool prints a reminder when it is missing.
 

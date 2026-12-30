@@ -1,5 +1,6 @@
 // Run from the repository root. No administrator privileges or dependencies needed.
 const { readFileSync } = require('node:fs');
+const { retired } = require('../policies/catalog.json');
 
 function policyNames(browser, uninstall) {
   const path = browser + (uninstall ? '/uninstall.reg' : '/install.reg');
@@ -38,11 +39,16 @@ function policyNames(browser, uninstall) {
 for (const browser of ['brave', 'chrome', 'chromium', 'edge', 'firefox']) {
   const installed = policyNames(browser, false);
   const removed = policyNames(browser, true);
+  // Settings that an earlier profile installed are only removed, never installed.
+  const old = new Set((retired[browser] || []).map(name => name.toLowerCase()));
   for (const name of installed) {
     if (!removed.has(name)) throw new Error('Missing removal for ' + name);
   }
   for (const name of removed) {
-    if (!installed.has(name)) throw new Error('Unexpected removal of ' + name);
+    if (old.delete(name.split('\\').pop())) {
+      if (installed.has(name)) throw new Error('Retired setting is still installed: ' + name);
+    } else if (!installed.has(name)) throw new Error('Unexpected removal of ' + name);
   }
+  if (old.size) throw new Error('Missing removal for ' + [...old]);
   console.log(browser + ': matched ' + installed.size + ' policy values');
 }

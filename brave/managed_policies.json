@@ -9,10 +9,12 @@
   "FeedbackSurveysEnabled": false,
   "DomainReliabilityAllowed": false,
   "BraveAIChatEnabled": false,
+  "BraveLocalAIEnabled": false,
   "BraveNewsDisabled": true,
   "BraveRewardsDisabled": true,
   "BraveWalletDisabled": true,
   "BraveTalkDisabled": true,
+  "BraveVPNDisabled": true,
   "BraveP3AEnabled": false,
   "BraveStatsPingEnabled": false,
   "BraveWebDiscoveryEnabled": false

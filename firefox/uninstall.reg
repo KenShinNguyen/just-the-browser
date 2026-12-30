@@ -11,9 +11,14 @@ Windows Registry Editor Version 5.00
 "SponsoredStories"=-
 "SponsoredTopSites"=-
 "Stories"=-
+"Weather"=-
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Mozilla\Firefox\FirefoxSuggest]
 "SponsoredSuggestions"=-
+"OnlineEnabled"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Mozilla\Firefox\UserMessaging]
+"MoreFromMozilla"=-
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Mozilla\Firefox\GenerativeAI]
 "Enabled"=-

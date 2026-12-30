@@ -11,16 +11,16 @@
   "AIModeSettings": 1,
   "GeminiSettings": 1,
   "HelpMeWriteSettings": 2,
-  "HistorySearchSettings": 2,
   "TabCompareSettings": 2,
-  "HelpMeReadSettings": 2,
-  "FindsSettings": 2,
   "ThirdPartyAiChatSettings": 1,
   "CreateThemesSettings": 2,
-  "AutofillPredictionSettings": 2,
+  "AutofillGenAiSettings": 2,
   "TryOnYouSettings": 2,
+  "AutomatedPasswordChangeSettings": 2,
+  "BuiltInAIAPIsEnabled": false,
   "ChromeSuggestionsSettings": 1,
   "ShoppingListEnabled": false,
   "PromotionsEnabled": false,
-  "SearchContentSharingSettings": 1
+  "SearchContentSharingSettings": 1,
+  "SafeBrowsingSurveysEnabled": false
 }

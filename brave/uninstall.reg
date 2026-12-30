@@ -11,10 +11,12 @@ Windows Registry Editor Version 5.00
 "FeedbackSurveysEnabled"=-
 "DomainReliabilityAllowed"=-
 "BraveAIChatEnabled"=-
+"BraveLocalAIEnabled"=-
 "BraveNewsDisabled"=-
 "BraveRewardsDisabled"=-
 "BraveWalletDisabled"=-
 "BraveTalkDisabled"=-
+"BraveVPNDisabled"=-
 "BraveP3AEnabled"=-
 "BraveStatsPingEnabled"=-
 "BraveWebDiscoveryEnabled"=-

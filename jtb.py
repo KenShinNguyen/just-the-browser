@@ -131,7 +131,12 @@ def artifacts(browser, values, registry=None, bundle=None):
 def generate(check):
     stale = []
     for browser in REGISTRY:
-        for name, data in artifacts(browser, select(browser, "full")).items():
+        values = select(browser, "full")
+        files = artifacts(browser, values)
+        # Settings from earlier profiles must stay removable for people who imported them.
+        retired = dict.fromkeys(CATALOG["retired"].get(browser, ()), 0)
+        files["uninstall.reg"] = reg_file({**values, **retired}, REGISTRY[browser], True)
+        for name, data in files.items():
             path = ROOT / browser / name
             if check:
                 if not path.exists() or path.read_bytes() != data:

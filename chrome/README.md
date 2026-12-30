@@ -106,17 +106,16 @@ These are the policy settings in the Just the Browser configuration file.
 | GeminiSettings | Blocks most Gemini AI integrations in Chrome, such as automated browsing. |
 | GenAILocalFoundationalModelSettings | Prevents the local AI model from being downloaded. |
 | HelpMeWriteSettings | Turns off the Help Me Write feature powered by AI models. |
-| HistorySearchSettings | Turns off AI History Search. |
 | TabCompareSettings | Turns off the AI-powered Tab Compare feature. |
 | BuiltInDnsClientEnabled | Forces Chrome to use the host operating system's DNS client instead of the built-in DNS client. This has no effect when using DNS-over-HTTPS. |
 | DefaultBrowserSettingEnabled | Prevents Chrome from checking if it's the default browser and showing notifications about it. |
 | DevToolsGenAiSettings | Turns off debugging in the Dev Tools powered by generative AI models. |
 | SearchContentSharingSettings | Disables the "Ask Google" button in the address bar, the "Search this tab with Google Lens" context menu option, and other features for sharing the current page to Google AI Mode and Lens. |
-| HelpMeReadSettings | Turns off the Help Me Read feature powered by AI models. |
-| AutofillPredictionSettings | Blocks Chrome from using generative AI to better understand forms and help fill more fields. |
 | ChromeSuggestionsSettings | Turns off suggestions for AI capabilities. |
-| FindsSettings | Turns off the AI-based feature that helps you search for and understand content on the current web page. |
 | ThirdPartyAiChatSettings | Blocks AI Mode integrations from any third-party search engine set as the browser's default search. |
+| AutofillGenAiSettings | Stops autofill from sending form structure to Google for generative AI, and turns off Find and Fill with Gemini. Replaces `AutofillPredictionSettings` in Chrome 156 and later. |
+| AutomatedPasswordChangeSettings | Turns off the AI feature that changes passwords on websites for you. The password manager still works. |
+| BuiltInAIAPIsEnabled | Blocks web pages from using the AI APIs built into Chrome, such as the LanguageModel and Summarization APIs. |
 | ShoppingListEnabled | Turns off the [shopping list and price tracking](https://support.google.com/chrome/answer/11625545) features. |
 | PromotionsEnabled | Blocks product promotional content, "including the welcome pages that help users sign in to Google Chrome, set Google Chrome as users' default browser, or otherwise inform them of product features." |
 | TryOnYouSettings | Turns off the ability to "virtually try on clothing images found on the web," and use input and ouput for model training. |
@@ -124,6 +123,7 @@ These are the policy settings in the Just the Browser configuration file.
 | MetricsReportingEnabled | Turns off usage statistics and crash reports. |
 | UrlKeyedAnonymizedDataCollectionEnabled | Stops Chrome from sending the addresses of pages you visit to improve searches and browsing. |
 | FeedbackSurveysEnabled | Turns off in-browser surveys. |
+| SafeBrowsingSurveysEnabled | Turns off surveys about Safe Browsing. Safe Browsing stays on. |
 | DomainReliabilityAllowed | Stops Chrome from sending connection reliability reports for Google sites. |
 
 The `strict` preset adds these settings. They are not part of the default profile because they can break websites or remove useful features. See the [preset guide](https://github.com/KenShinNguyen/just-the-browser/blob/main/chromium/README.md).
@@ -134,6 +134,7 @@ The `strict` preset adds these settings. They are not part of the default profil
 | SearchSuggestEnabled | Stops sending what you type in the address bar for search suggestions. |
 | SpellCheckServiceEnabled | Turns off the online spell check. Local spell check still works. |
 | WebRtcIPHandling | Limits WebRTC to the default public interface, so websites cannot see local IP addresses. This can affect some calls. |
+| HttpsOnlyMode | Upgrades every page to HTTPS and warns before opening most sites without it. The browser locks this setting. |
 | NetworkPredictionOptions | Turns off DNS prefetching, preconnection and page preloading. This can slow page loads. Also part of `privacy`. |
 
 ### Documentation

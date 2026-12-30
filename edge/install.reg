@@ -32,7 +32,7 @@ Windows Registry Editor Version 5.00
 "VisualSearchEnabled"=dword:00000000
 "EdgeHistoryAISearchEnabled"=dword:00000000
 "CopilotAddressBarSuggestionsEnabled"=dword:00000000
-"AllowBrowsingWithCopilot"=dword:00000000
+"CommercialCopilotContextMenuEnabled"=dword:00000000
 "CopilotCoworkToolActionsEnabled"=dword:00000000
 "RemixAvailability"=dword:00000000
 "BlueprintGWAAvailability"=dword:00000000
@@ -41,3 +41,4 @@ Windows Registry Editor Version 5.00
 "ImportOnEachLaunch"=dword:00000000
 "DiagnosticData"=dword:00000000
 "PersonalizationReportingEnabled"=dword:00000000
+"AlternateErrorPagesEnabled"=dword:00000000

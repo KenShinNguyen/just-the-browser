@@ -37,6 +37,8 @@
 			<false/>
 			<key>BraveAIChatEnabled</key>
 			<false/>
+			<key>BraveLocalAIEnabled</key>
+			<false/>
 			<key>BraveNewsDisabled</key>
 			<true/>
 			<key>BraveRewardsDisabled</key>
@@ -44,6 +46,8 @@
 			<key>BraveWalletDisabled</key>
 			<true/>
 			<key>BraveTalkDisabled</key>
+			<true/>
+			<key>BraveVPNDisabled</key>
 			<true/>
 			<key>BraveP3AEnabled</key>
 			<false/>

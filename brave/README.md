@@ -65,11 +65,13 @@ These are the policy settings in the Just the Browser configuration file.
 | DevToolsGenAiSettings | Turns off debugging in the Dev Tools powered by generative AI models. |
 | BraveWalletDisabled | Disables Wallet, web3, and decentralized DNS settings and functionality. |
 | BraveAIChatEnabled | Turns off the AI chat features. |
+| BraveLocalAIEnabled | Hides local AI features such as semantic history search, and stops their models from being downloaded. |
 | BraveNewsDisabled | Turns off suggested news articles from Brave. |
 | BraveP3AEnabled | Controls whether the browser sends anonymous usage data to Brave. |
 | BraveRewardsDisabled | Turns off the Brave Rewards program where users earn BAT tokens. |
 | BraveStatsPingEnabled | A lightweight signal used to count active daily/monthly users. Disabling this stops the browser from announcing its presence to Brave's update servers. |
 | BraveTalkDisabled | Disables prompts for [Brave Talk](https://support.brave.app/hc/en-us/articles/4409911973261-How-do-I-use-Brave-Talk) service. It can still be accessed from `talk.brave.com`. |
+| BraveVPNDisabled | Turns off the paid Brave VPN feature and its prompts. |
 | BraveWebDiscoveryEnabled | Prevents sending "some anonymous data about searches and web page visits made within the Brave Browser" [for Brave Search](https://support.brave.app/hc/en-us/articles/4409406835469-What-is-the-Web-Discovery-Project). |
 | DnsOverHttpsMode | Keeps [DNS-over-HTTPS](https://github.com/KenShinNguyen/just-the-browser/blob/main/index.md#does-this-disable-dns-over-https) in automatic mode. Without this setting, Brave turns it off when any policy is installed. The browser locks this setting. |
 | MetricsReportingEnabled | Turns off usage statistics and crash reports. |
@@ -85,6 +87,7 @@ The `strict` preset adds these settings. They are not part of the default profil
 | SearchSuggestEnabled | Stops sending what you type in the address bar for search suggestions. |
 | SpellCheckServiceEnabled | Turns off the online spell check. Local spell check still works. |
 | WebRtcIPHandling | Limits WebRTC to the default public interface, so websites cannot see local IP addresses. This can affect some calls. |
+| DefaultBraveHttpsUpgradeSetting | Requires HTTPS and shows a warning before opening sites without it. The browser locks this setting. |
 | NetworkPredictionOptions | Turns off DNS prefetching, preconnection and page preloading. This can slow page loads. Also part of `privacy`. |
 
 ### Documentation
