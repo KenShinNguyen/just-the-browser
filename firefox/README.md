@@ -100,6 +100,14 @@ Firefox 149 and later uses the `AIControls` setting to configure generative AI f
 | IPProtectionAvailable | The built-in Firefox VPN is [normally blocked](https://support.mozilla.org/en-US/kb/built-in-vpn?as=u&utm_source=inproduct#:~:text=Enterprise%20note) when enterprise policies are active. This setting allows it to function again. |
 | FirefoxSuggest | The sponsored suggestions as you type in the address bar are disabled. |
 | VisualSearchEnabled | Hides the 'Search Image with Google Lens' menu when right-clicking on an image. The menu option is already hidden by default when Google is not the default search engine. |
+| DNSOverHTTPS | Turns on [DNS-over-HTTPS](/#does-this-disable-dns-over-https) with fallback to regular DNS. Firefox [turns it off](https://wiki.mozilla.org/Security/DNS_Over_HTTPS/Heuristics) when other policies are present without this one. It uses the default provider, usually Cloudflare. You can change or disable it in `about:preferences#privacy`. |
+
+The `strict` preset adds these settings. They are not part of the default profile because they can break websites or remove useful features. See the [preset guide](/chromium/).
+
+| Feature | Information |
+| ------- | ----------- |
+| EnableTrackingProtection | Sets Enhanced Tracking Protection to Strict and locks the category. Requires Firefox 142 or Firefox ESR 140.2. |
+| SearchSuggestEnabled | Turns off search suggestions, so Firefox does not send what you type before you search. |
 
 ### Documentation
 

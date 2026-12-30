@@ -4,7 +4,12 @@ Windows Registry Editor Version 5.00
 "DefaultBrowserSettingEnabled"=-
 "GenAILocalFoundationalModelSettings"=-
 "BuiltInDnsClientEnabled"=-
+"DnsOverHttpsMode"=-
 "DevToolsGenAiSettings"=-
+"MetricsReportingEnabled"=-
+"UrlKeyedAnonymizedDataCollectionEnabled"=-
+"FeedbackSurveysEnabled"=-
+"DomainReliabilityAllowed"=-
 "BraveAIChatEnabled"=-
 "BraveNewsDisabled"=-
 "BraveRewardsDisabled"=-

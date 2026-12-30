@@ -14,7 +14,7 @@ import jtb
 class PolicyTests(unittest.TestCase):
     def test_profiles(self):
         for name in jtb.REGISTRY:
-            for preset in ("minimal", "privacy", "no-ai", "full"):
+            for preset in ("minimal", "privacy", "no-ai", "full", "strict"):
                 with self.subTest(name=name, preset=preset):
                     settings = jtb.select(name, preset)
                     files = jtb.artifacts(name, settings)
@@ -44,6 +44,38 @@ class PolicyTests(unittest.TestCase):
             jtb.select("chromium", "custom", ["BraveTalkDisabled"])
         with self.assertRaises(ValueError):
             jtb.select("firefox", "full", shared=True)
+
+    def test_dns_over_https_survives_every_preset(self):
+        for name in jtb.REGISTRY:
+            for preset in ("minimal", "privacy", "no-ai", "full", "strict"):
+                with self.subTest(name=name, preset=preset):
+                    settings = jtb.select(name, preset)
+                    if name == "firefox":
+                        self.assertTrue(settings["DNSOverHTTPS"]["Enabled"])
+                        self.assertFalse(settings["DNSOverHTTPS"]["Locked"])
+                    else:
+                        self.assertEqual(settings["DnsOverHttpsMode"], "automatic")
+
+    def test_custom_warns_without_dns_over_https(self):
+        for keys, warns in ((["DisableTelemetry"], True), (["DisableTelemetry", "DNSOverHTTPS"], False)):
+            args = [arg for key in keys for arg in ("--key", key)]
+            result = subprocess.run([sys.executable, str(jtb.ROOT / "jtb.py"), "audit", "firefox",
+                                     "--current", str(jtb.ROOT / "firefox/policies.json"),
+                                     "--preset", "custom", *args], text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual("--key DNSOverHTTPS" in result.stderr, warns)
+
+    def test_strict_is_opt_in(self):
+        for name in jtb.REGISTRY:
+            full, strict = jtb.select(name, "full"), jtb.select(name, "strict")
+            extra = {key for layer in jtb.CATALOG.values() for key in layer.get("strict", {})}
+            self.assertFalse(extra.intersection(full), name)
+            self.assertLess(full.keys(), strict.keys(), name)
+        edge = jtb.select("edge", "strict")
+        self.assertIn("WebRtcLocalhostIpHandling", edge)
+        for key in ("WebRtcIPHandling", "SpellCheckServiceEnabled", "MetricsReportingEnabled"):
+            self.assertNotIn(key, edge)
+        self.assertIs(jtb.select("chrome", "privacy")["MetricsReportingEnabled"], False)
 
     def test_fork_identifiers(self):
         settings = jtb.select("chromium", "custom", ["DefaultBrowserSettingEnabled"])

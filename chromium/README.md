@@ -13,10 +13,13 @@ Different browsers can ignore a policy or use a different location. Confirm whic
 | Preset | Shared behavior |
 | --- | --- |
 | `minimal` | Suppress the default browser check with `DefaultBrowserSettingEnabled`. Vendor profiles can also hide promotions and extra features. |
-| `privacy` | Set [NetworkPredictionOptions](https://chromium.googlesource.com/chromium/src/+/main/components/policy/resources/templates/policy_definitions/Miscellaneous/NetworkPredictionOptions.yaml) to 2 to disable network prediction. This can slow page loads. |
+| `privacy` | Set [NetworkPredictionOptions](https://chromium.googlesource.com/chromium/src/+/main/components/policy/resources/templates/policy_definitions/Miscellaneous/NetworkPredictionOptions.yaml) to 2 to disable network prediction. This can slow page loads. Turn off usage reports, URL-keyed data collection, surveys and domain reliability reports, except on Edge, which uses `DiagnosticData=0`. |
 | `no-ai` | Restrict local model downloads and DevTools AI where supported. Edge skips the Chromium DevTools setting. Vendor profiles include their own AI controls. |
 | `custom` | Select one or more top-level policy names with repeated `--key`. A nested Firefox policy includes its entire group. |
-| `full` | Default Chromium profile with all five settings, including `BuiltInDnsClientEnabled=false`. Chrome, Brave and Edge retain their previous defaults. Network prediction is opt-in for those targets via privacy or custom. |
+| `full` | Default profile with everything except `strict`, including `BuiltInDnsClientEnabled=false`. Network prediction is part of `full` only for Chromium. Other targets can add it via privacy, strict or custom. |
+| `strict` | Everything in `full` and `privacy`. Also block third-party cookies and turn off search suggestions and online spell check, limit WebRTC to the public interface, and use Strict tracking protection in Firefox. This can break some websites. |
+
+Browsers turn DNS-over-HTTPS off when any policy is present. Every preset except `custom` therefore sets `DnsOverHttpsMode=automatic`, or `DNSOverHTTPS` in Firefox. With `custom`, add that key yourself. The tool prints a reminder when it is missing.
 
 ### Read-only audit and preview
 
@@ -38,6 +41,7 @@ The tool reads HKLM and HKCU on Windows, managed preferences on macOS, or known 
 
 ```sh
 python3 jtb.py export chromium --preset minimal --out selected
+python3 jtb.py export chrome --preset strict --out chrome-strict
 python3 jtb.py export edge --shared --preset no-ai --out edge-ai
 python3 jtb.py export brave --preset custom --key BraveNewsDisabled --key BraveAIChatEnabled --out brave-selected
 ```

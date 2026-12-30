@@ -4,7 +4,12 @@ Windows Registry Editor Version 5.00
 "DefaultBrowserSettingEnabled"=dword:00000000
 "GenAILocalFoundationalModelSettings"=dword:00000001
 "BuiltInDnsClientEnabled"=dword:00000000
+"DnsOverHttpsMode"="automatic"
 "DevToolsGenAiSettings"=dword:00000002
+"MetricsReportingEnabled"=dword:00000000
+"UrlKeyedAnonymizedDataCollectionEnabled"=dword:00000000
+"FeedbackSurveysEnabled"=dword:00000000
+"DomainReliabilityAllowed"=dword:00000000
 "AIModeSettings"=dword:00000001
 "GeminiSettings"=dword:00000001
 "HelpMeWriteSettings"=dword:00000002

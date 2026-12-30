@@ -120,6 +120,21 @@ These are the policy settings in the Just the Browser configuration file.
 | ShoppingListEnabled | Turns off the [shopping list and price tracking](https://support.google.com/chrome/answer/11625545) features. |
 | PromotionsEnabled | Blocks product promotional content, "including the welcome pages that help users sign in to Google Chrome, set Google Chrome as users' default browser, or otherwise inform them of product features." |
 | TryOnYouSettings | Turns off the ability to "virtually try on clothing images found on the web," and use input and ouput for model training. |
+| DnsOverHttpsMode | Keeps [DNS-over-HTTPS](/#does-this-disable-dns-over-https) in automatic mode. Without this setting, Chrome turns it off when any policy is installed. The browser locks this setting. |
+| MetricsReportingEnabled | Turns off usage statistics and crash reports. |
+| UrlKeyedAnonymizedDataCollectionEnabled | Stops Chrome from sending the addresses of pages you visit to improve searches and browsing. |
+| FeedbackSurveysEnabled | Turns off in-browser surveys. |
+| DomainReliabilityAllowed | Stops Chrome from sending connection reliability reports for Google sites. |
+
+The `strict` preset adds these settings. They are not part of the default profile because they can break websites or remove useful features. See the [preset guide](/chromium/).
+
+| Feature | Information |
+| ------- | ----------- |
+| BlockThirdPartyCookies | Blocks third-party cookies. Some sign-in and embedded content can stop working. |
+| SearchSuggestEnabled | Stops sending what you type in the address bar for search suggestions. |
+| SpellCheckServiceEnabled | Turns off the online spell check. Local spell check still works. |
+| WebRtcIPHandling | Limits WebRTC to the default public interface, so websites cannot see local IP addresses. This can affect some calls. |
+| NetworkPredictionOptions | Turns off DNS prefetching, preconnection and page preloading. This can slow page loads. Also part of `privacy`. |
 
 ### Documentation
 

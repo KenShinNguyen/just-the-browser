@@ -73,6 +73,17 @@ These are the policy settings in the Just the Browser configuration file.
 | RemixAvailability | Blocks the [Remix feature](https://support.microsoft.com/en-us/edge/web-remix-in-microsoft-edge) that uses a local AI model to modify webpages. |
 | BlueprintGWAAvailability | Blocks the ability to send tab content to Copilot to create apps with GenerateWebApp (GWA). |
 | EdgeAutofillMlEnabled | Machine learning-powered autofill suggestions aren't shown, and autofill no longer uses cloud-based machine learning models to better detect form fields. |
+| DnsOverHttpsMode | Keeps [DNS-over-HTTPS](/#does-this-disable-dns-over-https) in automatic mode. Without this setting, Edge turns it off when any policy is installed. The browser locks this setting. |
+
+The `strict` preset adds these settings. They are not part of the default profile because they can break websites or remove useful features. See the [preset guide](/chromium/).
+
+| Feature | Information |
+| ------- | ----------- |
+| BlockThirdPartyCookies | Blocks third-party cookies. Some sign-in and embedded content can stop working. |
+| SearchSuggestEnabled | Stops sending what you type in the address bar for search suggestions. |
+| MicrosoftEditorProofingEnabled | Turns off Microsoft Editor's online spelling and grammar checks. |
+| WebRtcLocalhostIpHandling | Limits WebRTC to the default public interface, so websites cannot see local IP addresses. This can affect some calls. |
+| NetworkPredictionOptions | Turns off DNS prefetching, preconnection and page preloading. This can slow page loads. Also part of `privacy`. |
 
 ### Documentation
 

@@ -23,8 +23,18 @@
 			<integer>1</integer>
 			<key>BuiltInDnsClientEnabled</key>
 			<false/>
+			<key>DnsOverHttpsMode</key>
+			<string>automatic</string>
 			<key>DevToolsGenAiSettings</key>
 			<integer>2</integer>
+			<key>MetricsReportingEnabled</key>
+			<false/>
+			<key>UrlKeyedAnonymizedDataCollectionEnabled</key>
+			<false/>
+			<key>FeedbackSurveysEnabled</key>
+			<false/>
+			<key>DomainReliabilityAllowed</key>
+			<false/>
 			<key>BraveAIChatEnabled</key>
 			<false/>
 			<key>BraveNewsDisabled</key>

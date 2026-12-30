@@ -23,6 +23,8 @@
 			<integer>1</integer>
 			<key>BuiltInDnsClientEnabled</key>
 			<false/>
+			<key>DnsOverHttpsMode</key>
+			<string>automatic</string>
 			<key>HideFirstRunExperience</key>
 			<true/>
 			<key>ShowPDFDefaultRecommendationsEnabled</key>
@@ -115,6 +117,8 @@
 			<integer>1</integer>
 			<key>BuiltInDnsClientEnabled</key>
 			<false/>
+			<key>DnsOverHttpsMode</key>
+			<string>automatic</string>
 			<key>HideFirstRunExperience</key>
 			<true/>
 			<key>ShowPDFDefaultRecommendationsEnabled</key>
@@ -207,6 +211,8 @@
 			<integer>1</integer>
 			<key>BuiltInDnsClientEnabled</key>
 			<false/>
+			<key>DnsOverHttpsMode</key>
+			<string>automatic</string>
 			<key>HideFirstRunExperience</key>
 			<true/>
 			<key>ShowPDFDefaultRecommendationsEnabled</key>
@@ -299,6 +305,8 @@
 			<integer>1</integer>
 			<key>BuiltInDnsClientEnabled</key>
 			<false/>
+			<key>DnsOverHttpsMode</key>
+			<string>automatic</string>
 			<key>HideFirstRunExperience</key>
 			<true/>
 			<key>ShowPDFDefaultRecommendationsEnabled</key>
