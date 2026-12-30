@@ -23,6 +23,10 @@ jobs:
       - run: bash -n main.sh && bash tests/installer.sh
       - run: bash tests/recovery.sh
       - run: npm ci --ignore-scripts && npm run bundle
+      - name: Check that the website loads nothing from other servers
+        run: |
+          test -s _site/css/simple.min.css
+          ! grep -rnE --include='*.html' '<(script|img|iframe)[^>]* src="(https?:)?//|<link[^>]* rel="(stylesheet|icon|preload|preconnect)"[^>]* href="(https?:)?//' _site
 
   windows:
     runs-on: windows-latest

@@ -10,6 +10,11 @@ module.exports = function (eleventyConfig) {
     eleventyConfig.addPassthroughCopy({"media/favicon.ico": "/favicon.ico"})
     // Add media folder
     eleventyConfig.addPassthroughCopy("media");
+    // Serve the stylesheet from this site, so visitors do not contact another server
+    eleventyConfig.addPassthroughCopy({
+        "node_modules/simpledotcss/simple.min.css": "/css/simple.min.css",
+        "node_modules/simpledotcss/LICENSE": "/css/LICENSE.txt"
+    });
     // Modify page contents
     eleventyConfig.addTransform("update-html", async function (content) {
         const dom = new JSDOM(content);
