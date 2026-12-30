@@ -4,7 +4,7 @@
 Param(
     [string]$BaseUrl,
     [ValidateSet('brave','chrome','chromium','edge','firefox')][string]$Browser,
-    [ValidateSet('audit','dry-run','install','restore')][string]$Action = 'audit',
+    [ValidateSet('audit','dry-run','install','update','restore')][string]$Action = 'audit',
     [string]$PolicyFile
 )
 
@@ -102,28 +102,113 @@ function Test-EqualValue {
     return ($First.Kind -eq $Second.Kind -and $First.Data -ceq $Second.Data)
 }
 
-function Restore-Policy {
+# An interrupted update leaves values from either profile. "Previous" lists the older ones.
+function Test-OwnedValue {
+    param($Row, $Current)
+    if ((Test-EqualValue $Current $Row.Applied) -or (Test-EqualValue $Current $Row.Original)) { return $true }
+    foreach ($value in $Row.Previous) {
+        if ($value -and (Test-EqualValue $Current $value)) { return $true }
+    }
+    return $false
+}
+
+function Read-Backup {
     param($Target)
     $snapshot = Get-Value $BackupPath $Target
-    if (!$snapshot) { throw 'No installer backup. Untracked settings were preserved.' }
+    if (!$snapshot) { throw "No installer backup for $Target. Untracked settings were preserved." }
     $records = @((ConvertFrom-Json -InputObject $snapshot.Data))
     if (!$records.Count) { throw 'Empty backup' }
-    # Validate the complete snapshot before restoring any value.
+    $root = 'SOFTWARE\Policies\' + $Roots[$Target]
     foreach ($row in $records) {
-        $root = 'SOFTWARE\Policies\' + $Roots[$Target]
         if ($row.Path -notmatch ('^' + [regex]::Escape($root) + '(\\[\w.-]+)*$')) {
             throw 'Unexpected backup path'
         }
-        $current = Get-Value $row.Path $row.Name
-        if (!(Test-EqualValue $current $row.Applied) -and !(Test-EqualValue $current $row.Original)) {
-            throw "Changed since install: $($row.Name). Review it before restoring. Backup retained."
+    }
+    return $records
+}
+
+function Save-Backup {
+    param($Target, $Records)
+    $snapshot = ConvertTo-Json -InputObject @($Records) -Depth 6 -Compress
+    Set-Value $BackupPath $Target @{Kind='String'; Data=$snapshot}
+}
+
+function Assert-Unchanged {
+    param($Records)
+    foreach ($row in $Records) {
+        if (!(Test-OwnedValue $row (Get-Value $row.Path $row.Name))) {
+            throw "Changed since install: $($row.Name). Review it before restoring or updating. Backup retained."
         }
     }
+}
+
+function Restore-Policy {
+    param($Target)
+    $records = @(Read-Backup $Target)
+    # Validate the complete snapshot before restoring any value.
+    Assert-Unchanged $records
     foreach ($row in $records) {
         Set-Value $row.Path $row.Name $row.Original
     }
     Set-Value $BackupPath $Target $null
     Write-Host "Restored $Target policy values."
+}
+
+# Switch to another profile, but keep the values from before the first installation.
+function Update-Policy {
+    param($Target, $Wanted)
+    $known = @{}
+    $stale = $false
+    foreach ($row in Read-Backup $Target) {
+        $known["$($row.Path)\$($row.Name)"] = $row
+        if ($row.Previous) { $stale = $true }
+    }
+    $records = @(foreach ($row in $Wanted) {
+        $id = "$($row.Path)\$($row.Name)"
+        $old = $known[$id]
+        if ($old) {
+            $known.Remove($id)
+            $row.Original = $old.Original
+            $previous = @(@($old.Applied) + @($old.Previous) | Where-Object { $_ })
+            if (!(Test-EqualValue $old.Applied $row.Applied)) { $stale = $true }
+        } else {
+            $row.Original = Get-Value $row.Path $row.Name
+            $previous = @()
+            $stale = $true
+        }
+        [pscustomobject]@{Path=$row.Path; Name=$row.Name; Applied=$row.Applied; Original=$row.Original; Previous=$previous}
+    })
+    # Settings that the new profile no longer has go back to their original values.
+    $retired = @(foreach ($old in $known.Values) {
+        $previous = @(@($old.Applied) + @($old.Previous) | Where-Object { $_ })
+        [pscustomobject]@{Path=$old.Path; Name=$old.Name; Applied=$old.Original; Original=$old.Original; Previous=$previous}
+    })
+    $all = $records + $retired
+    Assert-Unchanged $all
+    $changes = @(foreach ($row in $all) {
+        $current = Get-Value $row.Path $row.Name
+        if (Test-EqualValue $current $row.Applied) { continue }
+        if ($null -eq $row.Applied) { $status = 'REMOVE' }
+        elseif ($null -eq $current) { $status = 'ADD' }
+        else { $status = 'CHANGE' }
+        $line = "$status $($row.Path)\$($row.Name)"
+        if ($row.Applied) { $line += " -> $($row.Applied.Data)" }
+        Write-Host $line
+        $row
+    })
+    if (!$changes.Count -and !$stale -and !$retired.Count) {
+        Write-Host "$Target is already up to date."
+        return
+    }
+    if ($changes.Count -and (Read-Host "Apply these changes to $Target? [y/N]") -notin 'y','yes') { return }
+    # Record old and new values before the first write, so an interrupted update can be
+    # repeated or restored. Forget the old ones when every value is in place.
+    Save-Backup $Target $all
+    foreach ($row in $changes) {
+        Set-Value $row.Path $row.Name $row.Applied
+    }
+    Save-Backup $Target @($records | Select-Object Path, Name, Applied, Original)
+    Write-Host "Updated $Target. Restart your browser."
 }
 
 function Invoke-BrowserPolicy {
@@ -136,10 +221,13 @@ function Invoke-BrowserPolicy {
     }
     if ($Operation -eq 'install') {
         if (Get-Value $BackupPath $Target) {
-            throw "An original backup exists for $Target. Restore it before switching or updating profiles."
+            throw "An original backup exists for $Target. Use update instead."
         }
         if ($Target -eq 'brave') { Write-Host 'Brave Origin already covers most Brave features.' }
         if ((Read-Host "Back up and apply $Target settings? [y/N]") -notin 'y','yes') { return }
+    }
+    if ($Operation -eq 'update' -and !(Get-Value $BackupPath $Target)) {
+        throw "No installer backup for $Target. Use install first."
     }
 
     $temp = $null
@@ -154,6 +242,10 @@ function Invoke-BrowserPolicy {
             $LocalFile = $temp
         }
         $records = @(Read-Policy $Target $LocalFile)
+        if ($Operation -eq 'update') {
+            Update-Policy $Target $records
+            return
+        }
         foreach ($row in $records) {
             $row.Original = Get-Value $row.Path $row.Name
             if (Test-EqualValue $row.Original $row.Applied) { $status = 'MATCH' }
@@ -166,8 +258,7 @@ function Invoke-BrowserPolicy {
         }
         if ($Operation -ne 'install') { return }
         # Save before the first write. A partial installation can be restored offline.
-        $snapshot = ConvertTo-Json -InputObject $records -Depth 6 -Compress
-        Set-Value $BackupPath $Target @{Kind='String'; Data=$snapshot}
+        Save-Backup $Target $records
         foreach ($row in $records) {
             Set-Value $row.Path $row.Name $row.Applied
         }
@@ -185,15 +276,15 @@ if ($Browser) {
 if ($PolicyFile -or $PSBoundParameters.ContainsKey('Action')) { throw 'Specify -Browser' }
 $targets = @($Roots.Keys)
 while ($true) {
-    Write-Host 'Just the Browser | Audit and preview are read-only. Run as administrator to install or restore.'
+    Write-Host 'Just the Browser | Audit and preview are read-only. Run as administrator to install, update or restore.'
     for ($i = 0; $i -lt $targets.Count; $i++) { Write-Host "[$($i+1)] $($targets[$i])" }
     $choice = Read-Host 'Choose a browser or press Enter to exit'
     if (!$choice) { break }
     $number = 0
     if (![int]::TryParse($choice, [ref]$number) -or $number -lt 1 -or $number -gt $targets.Count) { continue }
-    $operation = Read-Host 'audit (default), dry-run, install, restore'
+    $operation = Read-Host 'audit (default), dry-run, install, update, restore'
     if (!$operation) { $operation = 'audit' }
-    if ($operation -notin 'audit','dry-run','install','restore') { continue }
+    if ($operation -notin 'audit','dry-run','install','update','restore') { continue }
     try { Invoke-BrowserPolicy $targets[$number-1] $operation }
     catch { Write-Warning $_.Exception.Message }
 }
