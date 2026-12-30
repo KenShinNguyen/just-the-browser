@@ -54,6 +54,11 @@
         "Perplexity"
       ]
     },
-    "IPProtectionAvailable": true
+    "IPProtectionAvailable": true,
+    "DNSOverHTTPS": {
+      "Enabled": true,
+      "Fallback": true,
+      "Locked": false
+    }
   }
 }

@@ -22,7 +22,20 @@ LINUX = {
     "brave": ["/etc/brave/policies/managed"],
     "firefox": ["/etc/firefox/policies/policies.json"],
 }
-MODES = ("full", "minimal", "privacy", "no-ai", "custom")
+MODES = ("full", "strict", "minimal", "privacy", "no-ai", "custom")
+# Browsers turn DNS-over-HTTPS off when any policy is present, unless one of these is set.
+DNS_KEYS = ("DnsOverHttpsMode", "DNSOverHTTPS")
+
+
+def included(browser, preset, group, key, keys):
+    if preset == "custom":
+        return key in keys
+    if preset == "strict":
+        return True
+    if preset == "full":
+        # Network prediction is opt-in. Preserve existing vendor defaults.
+        return group != "strict" and (key != "NetworkPredictionOptions" or browser == "chromium")
+    return group in (preset, "dns")
 
 
 def select(browser, preset, keys=(), shared=False):
@@ -30,7 +43,7 @@ def select(browser, preset, keys=(), shared=False):
     if browser != "firefox":
         layers.append("common")
         if browser != "edge":
-            layers.append("devtools")
+            layers.append("non-edge")
     if not shared:
         layers.append(browser)
     if shared and browser == "firefox":
@@ -41,10 +54,7 @@ def select(browser, preset, keys=(), shared=False):
     for layer in layers:
         for group, values in CATALOG[layer].items():
             for key, value in values.items():
-                # Network prediction is opt-in. Preserve existing vendor defaults.
-                if preset == "full" and key == "NetworkPredictionOptions" and browser != "chromium":
-                    continue
-                if preset == "full" or group == preset or key in keys:
+                if included(browser, preset, group, key, keys):
                     if key in result:
                         raise ValueError("Duplicate setting: " + key)
                     result[key] = value
@@ -243,6 +253,9 @@ def main():
     if (args.registry or args.bundle) and args.browser != "chromium":
         parser.error("Use the chromium target for custom identifiers")
     values = select(args.browser, args.preset, args.key, args.shared)
+    if not set(DNS_KEYS).intersection(values):
+        name = DNS_KEYS[args.browser == "firefox"]
+        print(f"Note: any policy can turn off DNS-over-HTTPS. Add --key {name} to keep it.", file=sys.stderr)
     if args.action == "export":
         files = artifacts(args.browser, values, args.registry, args.bundle)
         args.out.mkdir(parents=True, exist_ok=False)

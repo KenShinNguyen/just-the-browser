@@ -4,6 +4,7 @@ Windows Registry Editor Version 5.00
 "DefaultBrowserSettingEnabled"=dword:00000000
 "GenAILocalFoundationalModelSettings"=dword:00000001
 "BuiltInDnsClientEnabled"=dword:00000000
+"DnsOverHttpsMode"="automatic"
 "HideFirstRunExperience"=dword:00000001
 "ShowPDFDefaultRecommendationsEnabled"=dword:00000000
 "SpotlightExperiencesAndRecommendationsEnabled"=dword:00000000

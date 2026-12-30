@@ -12,7 +12,7 @@ This project includes configuration files for popular web browsers, documentatio
 
 ## Get started
 
-**Using Chromium or a Chromium fork?** Start with the [shared profile and offline audit](/chromium/). Choose your browser's own target when available. Use `--shared` to leave out vendor features.
+**Using Chromium or a Chromium fork?** Start with the [shared profile and offline audit](https://github.com/KenShinNguyen/just-the-browser/blob/main/chromium/README.md). Choose your browser's own target when available. Use `--shared` to leave out vendor features.
 
 ```sh
 python3 jtb.py audit chromium
@@ -20,7 +20,7 @@ python3 jtb.py dry-run chrome --shared --preset no-ai
 python3 jtb.py export chromium --preset privacy --out my-profile
 ```
 
-Run these commands from a downloaded checkout with Python 3.9 or later. The audit and preview only read settings. Export creates files for review. Available presets include `minimal`, `privacy`, `no-ai`, `custom` and `full`.
+Run these commands from a downloaded checkout with Python 3.9 or later. The audit and preview only read settings. Export creates files for review. Available presets include `minimal`, `privacy`, `no-ai`, `custom`, `full` and `strict`. The installers use `full`. [Compare the presets](https://github.com/KenShinNguyen/just-the-browser/blob/main/chromium/README.md) before choosing `strict`, which can break some websites.
 
 **Already using Brave Origin?** You can usually skip the Brave profile. [Compare the settings](/brave/) before installing. You can configure other browsers separately.
 
@@ -135,9 +135,12 @@ No. If you want one, try [uBlock Origin](https://github.com/gorhill/uBlock) or [
 
 ### Does this disable DNS-over-HTTPS?
 
-Google Chrome, Microsoft Edge, and Brave will use the operating system's DNS client for regular DNS queries, and DNS-over-HTTPS is disabled. DNS-over-HTTPS can [improve privacy and security in some situations](https://heimdalsecurity.com/blog/dns-over-https-doh/), but when a custom configuration like Just the Browser is enabled, Chrome/Edge/Brave will block access to the DNS options in the browser. Rather than switch DNS-over-HTTPS back to automatic or always-on mode, this project leaves it disabled.
+No. Browsers turn DNS-over-HTTPS off when they find any enterprise policy, so these profiles set it explicitly.
 
-No DNS settings are changed for Firefox. You can access those options in `about:preferences#privacy` if needed. 
+- **Chrome, Chromium, Edge and Brave** use `DnsOverHttpsMode=automatic`. The browser uses DNS-over-HTTPS when your DNS provider supports it, and otherwise falls back to regular DNS. The browser locks this setting while the profile is installed. A provider you chose earlier is still used, but with fallback to regular DNS. To require DNS-over-HTTPS, set `DnsOverHttpsMode` to `secure` and add `DnsOverHttpsTemplates` with your provider's address.
+- **Firefox** turns DNS-over-HTTPS on with its default provider, usually Cloudflare, and falls back to regular DNS. This also applies in countries where Firefox leaves it off by default. You can change the provider or turn it off in `about:preferences#privacy`. A choice you already made there is kept.
+
+Regular DNS queries in Chrome, Edge and Brave still use the operating system's DNS client.
 
 ### Does this disable DNS-over-TLS?
 

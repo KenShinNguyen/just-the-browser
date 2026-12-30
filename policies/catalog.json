@@ -11,11 +11,28 @@
     },
     "privacy": {
       "NetworkPredictionOptions": 2
+    },
+    "dns": {
+      "DnsOverHttpsMode": "automatic"
+    },
+    "strict": {
+      "BlockThirdPartyCookies": true,
+      "SearchSuggestEnabled": false
     }
   },
-  "devtools": {
+  "non-edge": {
     "no-ai": {
       "DevToolsGenAiSettings": 2
+    },
+    "privacy": {
+      "MetricsReportingEnabled": false,
+      "UrlKeyedAnonymizedDataCollectionEnabled": false,
+      "FeedbackSurveysEnabled": false,
+      "DomainReliabilityAllowed": false
+    },
+    "strict": {
+      "SpellCheckServiceEnabled": false,
+      "WebRtcIPHandling": "default_public_interface_only"
     }
   },
   "chromium": {},
@@ -86,6 +103,10 @@
       "ImportOnEachLaunch": false,
       "DiagnosticData": 0,
       "PersonalizationReportingEnabled": false
+    },
+    "strict": {
+      "MicrosoftEditorProofingEnabled": false,
+      "WebRtcLocalhostIpHandling": "default_public_interface_only"
     }
   },
   "brave": {
@@ -167,6 +188,19 @@
         ]
       },
       "IPProtectionAvailable": true
+    },
+    "dns": {
+      "DNSOverHTTPS": {
+        "Enabled": true,
+        "Fallback": true,
+        "Locked": false
+      }
+    },
+    "strict": {
+      "EnableTrackingProtection": {
+        "Category": "strict"
+      },
+      "SearchSuggestEnabled": false
     }
   }
 }

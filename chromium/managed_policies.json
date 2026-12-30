@@ -3,5 +3,10 @@
   "GenAILocalFoundationalModelSettings": 1,
   "BuiltInDnsClientEnabled": false,
   "NetworkPredictionOptions": 2,
-  "DevToolsGenAiSettings": 2
+  "DnsOverHttpsMode": "automatic",
+  "DevToolsGenAiSettings": 2,
+  "MetricsReportingEnabled": false,
+  "UrlKeyedAnonymizedDataCollectionEnabled": false,
+  "FeedbackSurveysEnabled": false,
+  "DomainReliabilityAllowed": false
 }

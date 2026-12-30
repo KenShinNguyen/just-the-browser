@@ -16,7 +16,7 @@ python3 jtb.py dry-run chrome --shared --preset no-ai
 python3 jtb.py export chromium --preset privacy --out my-profile
 ```
 
-Run these commands from a downloaded checkout with Python 3.9 or later. The audit and preview only read settings. Export creates files for review. Available presets include `minimal`, `privacy`, `no-ai`, `custom` and `full`.
+Run these commands from a downloaded checkout with Python 3.9 or later. The audit and preview only read settings. Export creates files for review. Available presets include `minimal`, `privacy`, `no-ai`, `custom`, `full` and `strict`. The installers use `full`. [Compare the presets](chromium/README.md) before choosing `strict`, which can break some websites.
 
 **Already using Brave Origin?** You can usually skip the Brave profile. [Compare the settings](brave/README.md) before installing. You can configure other browsers separately.
 

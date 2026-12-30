@@ -35,8 +35,18 @@
 			<false/>
 			<key>NetworkPredictionOptions</key>
 			<integer>2</integer>
+			<key>DnsOverHttpsMode</key>
+			<string>automatic</string>
 			<key>DevToolsGenAiSettings</key>
 			<integer>2</integer>
+			<key>MetricsReportingEnabled</key>
+			<false/>
+			<key>UrlKeyedAnonymizedDataCollectionEnabled</key>
+			<false/>
+			<key>FeedbackSurveysEnabled</key>
+			<false/>
+			<key>DomainReliabilityAllowed</key>
+			<false/>
 		</dict>
 	</array>
 </dict>

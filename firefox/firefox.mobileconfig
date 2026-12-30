@@ -115,6 +115,15 @@
 			</dict>
 			<key>IPProtectionAvailable</key>
 			<true/>
+			<key>DNSOverHTTPS</key>
+			<dict>
+				<key>Enabled</key>
+				<true/>
+				<key>Fallback</key>
+				<true/>
+				<key>Locked</key>
+				<false/>
+			</dict>
 		</dict>
 		<dict>
 			<key>PayloadDisplayName</key>
@@ -227,6 +236,15 @@
 			</dict>
 			<key>IPProtectionAvailable</key>
 			<true/>
+			<key>DNSOverHTTPS</key>
+			<dict>
+				<key>Enabled</key>
+				<true/>
+				<key>Fallback</key>
+				<true/>
+				<key>Locked</key>
+				<false/>
+			</dict>
 		</dict>
 		<dict>
 			<key>PayloadDisplayName</key>
@@ -339,6 +357,15 @@
 			</dict>
 			<key>IPProtectionAvailable</key>
 			<true/>
+			<key>DNSOverHTTPS</key>
+			<dict>
+				<key>Enabled</key>
+				<true/>
+				<key>Fallback</key>
+				<true/>
+				<key>Locked</key>
+				<false/>
+			</dict>
 		</dict>
 	</array>
 	<key>PayloadDisplayName</key>

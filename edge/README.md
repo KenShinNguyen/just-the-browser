@@ -10,18 +10,18 @@ You can check which policies are applied in Microsoft Edge by navigating to the 
 
 ### Windows installation
 
-1. Open the [registry file for installation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/da2666895a89e767bb50918edcfeea31c216f2cd/edge/install.reg) and save it (`Ctrl+S`) anywhere on your computer.
+1. Open the [registry file for installation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/edge/install.reg) and save it (`Ctrl+S`) anywhere on your computer.
 2. In the File Explorer, right-click the file and select Open with > Registry Editor.
 3. Follow the prompts to install the registry keys to the Windows Registry.
 4. Restart Edge.
 
-To remove the custom configuration, follow the same steps with the [registry file for uninstallation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/da2666895a89e767bb50918edcfeea31c216f2cd/edge/uninstall.reg). This removes the policy values named in the installation file, including any that have since been changed. It leaves unrelated values and subkeys in place. Export existing policies before installing if you need to restore earlier values.
+To remove the custom configuration, follow the same steps with the [registry file for uninstallation](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/edge/uninstall.reg). This removes the policy values named in the installation file, including any that have since been changed. It leaves unrelated values and subkeys in place. Export existing policies before installing if you need to restore earlier values.
 
 ### macOS installation
 
 The macOS configuration file applies to all versions of Edge. This includes Edge stable, Edge Beta, Edge Dev, and Edge Canary.
 
-1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/da2666895a89e767bb50918edcfeea31c216f2cd/edge/edge.mobileconfig) and save it (`Command+S`) anywhere on your computer.
+1. Open the [configuration file](https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5/edge/edge.mobileconfig) and save it (`Command+S`) anywhere on your computer.
 2. In the Finder, open the configuration file you downloaded. You should see a prompt that the profile is ready for review.
 3. Open the System Settings application (Apple menu > System Settings) and navigate to General > Device Management. If you are on macOS 12 Monterey or an older version, the application is called System Preferences, and you need to open the Profiles section.
 4. Double-click on the 'Microsoft Edge settings' configuration, then click the Install button and follow the prompts.
@@ -73,6 +73,17 @@ These are the policy settings in the Just the Browser configuration file.
 | RemixAvailability | Blocks the [Remix feature](https://support.microsoft.com/en-us/edge/web-remix-in-microsoft-edge) that uses a local AI model to modify webpages. |
 | BlueprintGWAAvailability | Blocks the ability to send tab content to Copilot to create apps with GenerateWebApp (GWA). |
 | EdgeAutofillMlEnabled | Machine learning-powered autofill suggestions aren't shown, and autofill no longer uses cloud-based machine learning models to better detect form fields. |
+| DnsOverHttpsMode | Keeps [DNS-over-HTTPS](https://github.com/KenShinNguyen/just-the-browser/blob/main/index.md#does-this-disable-dns-over-https) in automatic mode. Without this setting, Edge turns it off when any policy is installed. The browser locks this setting. |
+
+The `strict` preset adds these settings. They are not part of the default profile because they can break websites or remove useful features. See the [preset guide](https://github.com/KenShinNguyen/just-the-browser/blob/main/chromium/README.md).
+
+| Feature | Information |
+| ------- | ----------- |
+| BlockThirdPartyCookies | Blocks third-party cookies. Some sign-in and embedded content can stop working. |
+| SearchSuggestEnabled | Stops sending what you type in the address bar for search suggestions. |
+| MicrosoftEditorProofingEnabled | Turns off Microsoft Editor's online spelling and grammar checks. |
+| WebRtcLocalhostIpHandling | Limits WebRTC to the default public interface, so websites cannot see local IP addresses. This can affect some calls. |
+| NetworkPredictionOptions | Turns off DNS prefetching, preconnection and page preloading. This can slow page loads. Also part of `privacy`. |
 
 ### Documentation
 
