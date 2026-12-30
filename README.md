@@ -65,6 +65,8 @@ bash tests/recovery.sh   # Linux
 pwsh -NoProfile -File tests/installer.ps1
 ```
 
+CI also runs `tests/chrome.cjs`, which loads each Chrome preset in a real Chrome on Linux. It fails if Chrome rejects a setting or turns DNS-over-HTTPS off.
+
 Use `npm start` to preview the website.
 
 The installer scripts and manual downloads use a fixed configuration commit from this fork. Edit policy values in `policies/catalog.json` and macOS metadata in `policies/profiles.json`. Run `python3 jtb.py generate`, commit the generated files, run `npm run refresh:hashes`, then update the raw configuration URLs in both installers and the browser guides to that commit. Keep that commit reachable when merging. The quick-start commands use the scripts on `main`.
