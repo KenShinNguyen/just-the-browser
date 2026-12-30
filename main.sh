@@ -1,21 +1,21 @@
 #!/bin/bash
 # Keep compatible with Bash 3.2 on macOS.
-DEFAULT_URL="https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/e246955ef1195e0b12004f1cb4bffa55950821f5"
+DEFAULT_URL="https://raw.githubusercontent.com/KenShinNguyen/just-the-browser/379869f009d91cfb78a98e66b6e9e1da282a70e3"
 BASEURL="${1:-$DEFAULT_URL}"
 OS=$(uname)
 
 # BEGIN policy hashes
 _expected_hash() {
     case "$1" in
-        brave/brave.mobileconfig) echo 31a59f0a240301d82405fb185a809bb9b03e240487922f0504a02f9f72646506 ;;
-        brave/managed_policies.json) echo 27cd8d2ebff66ac817af3edc1c4312501038f834bb1d0ce6e6da362b35297e18 ;;
-        chrome/chrome.mobileconfig) echo e27037c7ed7c49d02e28ab60f72f38b65820f0e4430de2337fa92dbef4a66d49 ;;
-        chrome/managed_policies.json) echo ace3ece9179d14c9bd025f418ed410689e928eb43394ed0b96ce92cf6ff1b0d1 ;;
+        brave/brave.mobileconfig) echo 9064348db2e664ef320f29b0cfacd718dfc9f9ba7f27502e5c37f5916a02c2b5 ;;
+        brave/managed_policies.json) echo 70f456323592fcf5c444219fa106562b1f32a1c787026fb0126d95a7da55e656 ;;
+        chrome/chrome.mobileconfig) echo 61c3ed9567bb9a87e7ee1ea6a6be82ff242188f27cf046532328ee7e864afbda ;;
+        chrome/managed_policies.json) echo 7ec24a3568c70b5ba9cedd63b5b9ffdb2ad4d254bcf769e2fdedaee29e75833a ;;
         chromium/chromium.mobileconfig) echo 5eb10384b96266c79c96eb1e55da176429781f19edfe4eb16264e29024ad26c6 ;;
         chromium/managed_policies.json) echo 3201ac5c877c15793617d5b6a07c026d9651943c9daa5eba3b7a9b4ab7db24f8 ;;
-        edge/edge.mobileconfig) echo 9ca9448e5e85f7b7d6ebeaf1d5d9cef34121d969d08efaa22911abc0c1df8312 ;;
-        firefox/firefox.mobileconfig) echo 14497458c381fc30ce1f8a0e16683e64ec0a299b671ac387d372c4443c30ddc6 ;;
-        firefox/policies.json) echo 74a4d24a00e1b3b52ee329432c2b0ea2e659c4a7432e9bed038f767c8649a462 ;;
+        edge/edge.mobileconfig) echo c07e2e794785899f8853f7f10e44b8278b3b461e10e60b9649a6aa338813dfc5 ;;
+        firefox/firefox.mobileconfig) echo 88621bc5a2af04229001019d6aa019de2462c9f6d3b603dbc954788620e5871f ;;
+        firefox/policies.json) echo f7804dfb732e37986438dedf012fe5fd6ccd3f2247adbed96c4dcebb06abe305 ;;
         *) return 1 ;;
     esac
 }
