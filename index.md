@@ -29,7 +29,7 @@ Run these commands from a downloaded checkout with Python 3.9 or later. The audi
 The installers verify downloaded policies against SHA-256 checksums embedded in the scripts. Review the scripts before running them. This check does not authenticate the scripts themselves.
 
 - **Linux and Flatpak** — The script asks before saving an existing file with the `.jtb-backup` suffix. It records the installed and original checksums in `.jtb-state` so updates preserve the first backup. Removal checks both files before restoring. Keep these files together. Older untracked installations require manual review.
-- **Windows** — Use `audit` or `dry-run` without elevation. Run `install` and `restore` as administrator. The script records previous values and types under `HKLM\SOFTWARE\JustTheBrowser\Backups`. Restore before changing profiles. Restoration stops on conflicting edits. Unsupported value types are preserved and installation stops.
+- **Windows** — Use `audit` or `dry-run` without elevation. Run `install`, `update` and `restore` as administrator. The script records previous values and types under `HKLM\SOFTWARE\JustTheBrowser\Backups`. Use `update` to move an existing installation to the current settings. It lists the changes first and keeps the values from before the first installation, so `restore` still brings those back. Both stop if a setting was changed by hand. If an update is interrupted, run it again or restore. Unsupported value types are preserved and installation stops.
 - **Windows and macOS** — The installer leaves any Firefox `distribution/policies.json` in place. Check older files for conflicting settings.
 - **Brave** — Press Enter at the confirmation prompt to skip the full profile.
 

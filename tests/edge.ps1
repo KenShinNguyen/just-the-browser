@@ -21,4 +21,17 @@ foreach ($preset in 'full','strict','minimal','privacy','no-ai') {
     $after = (Get-Item $key -ErrorAction SilentlyContinue).Property -join ','
     if ($after -ne $before) { throw "Restore left settings behind: $after" }
 }
+# Switch profiles without restoring first. "strict" was checked above, so it is a known good result.
+./main.ps1 -Browser edge -Action install -PolicyFile "$env:RUNNER_TEMP\edge-minimal\install.reg"
+./main.ps1 -Browser edge -Action update -PolicyFile "$env:RUNNER_TEMP\edge-strict\install.reg"
+node tests/browser.cjs $edge "$env:RUNNER_TEMP\edge-strict\expected.json"
+if ($LASTEXITCODE) { $failed = $true }
+./main.ps1 -Browser edge -Action update -PolicyFile "$env:RUNNER_TEMP\edge-minimal\install.reg"
+node tests/browser.cjs $edge "$env:RUNNER_TEMP\edge-minimal\expected.json"
+if ($LASTEXITCODE) { $failed = $true }
+$count = (Get-Item $key).Property.Count
+if ($count -ne 16) { throw "Update left $count settings instead of 16" }
+./main.ps1 -Browser edge -Action restore
+$after = (Get-Item $key -ErrorAction SilentlyContinue).Property -join ','
+if ($after -ne $before) { throw "Restore left settings behind: $after" }
 if ($failed) { throw 'Edge rejected at least one preset' }
