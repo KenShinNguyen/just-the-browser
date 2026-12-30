@@ -79,8 +79,6 @@
 			<false/>
 			<key>CopilotAddressBarSuggestionsEnabled</key>
 			<false/>
-			<key>CommercialCopilotContextMenuEnabled</key>
-			<false/>
 			<key>CopilotCoworkToolActionsEnabled</key>
 			<false/>
 			<key>RemixAvailability</key>
@@ -174,8 +172,6 @@
 			<key>EdgeHistoryAISearchEnabled</key>
 			<false/>
 			<key>CopilotAddressBarSuggestionsEnabled</key>
-			<false/>
-			<key>CommercialCopilotContextMenuEnabled</key>
 			<false/>
 			<key>CopilotCoworkToolActionsEnabled</key>
 			<false/>
@@ -271,8 +267,6 @@
 			<false/>
 			<key>CopilotAddressBarSuggestionsEnabled</key>
 			<false/>
-			<key>CommercialCopilotContextMenuEnabled</key>
-			<false/>
 			<key>CopilotCoworkToolActionsEnabled</key>
 			<false/>
 			<key>RemixAvailability</key>
@@ -366,8 +360,6 @@
 			<key>EdgeHistoryAISearchEnabled</key>
 			<false/>
 			<key>CopilotAddressBarSuggestionsEnabled</key>
-			<false/>
-			<key>CommercialCopilotContextMenuEnabled</key>
 			<false/>
 			<key>CopilotCoworkToolActionsEnabled</key>
 			<false/>
