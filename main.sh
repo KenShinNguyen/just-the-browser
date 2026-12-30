@@ -64,10 +64,46 @@ _download() {
     fi
 }
 
+# Chromium browsers read every file in the managed folder, so a backup there would
+# still apply. Keep records for that folder one level up.
+_records() {
+    local dir
+    dir=$(dirname "$1")
+    if [ "$(basename "$dir")" = managed ]; then
+        echo "$(dirname "$dir")/$(basename "$1")"
+    else
+        echo "$1"
+    fi
+}
+
+# Earlier releases kept the backup and state next to the policy. Repeating this is safe.
+_move_records() {
+    local target=$1 records suffix old new
+    records=$(_records "$target")
+    [ "$records" != "$target" ] || return 0
+    for suffix in jtb-backup jtb-state; do
+        old=$target.$suffix new=$records.$suffix
+        if [ ! -e "$old" ] && [ ! -L "$old" ]; then continue; fi
+        if [ -L "$old" ] || [ ! -f "$old" ] || [ -L "$new" ]; then
+            echo "Unexpected file type at $old or $new. Preserving both."
+            return 1
+        elif [ ! -e "$new" ]; then
+            _run mv -fT -- "$old" "$new" || return 1
+            echo "Moved $old to $new. Browsers could read it as a policy."
+        elif cmp -s "$old" "$new"; then
+            _run rm -- "$old" || return 1
+        else
+            echo "$old and $new differ. Keep the one you need at $new, then try again."
+            return 1
+        fi
+    done
+}
+
 # Linux state records the installed bytes, independent of the current release.
 # Validate the original backup too. Never treat a matching filename as ownership.
 _check_state() {
-    local target=$1 state="$1.jtb-state" backup="$1.jtb-backup" version installed original
+    local target=$1 records state backup version installed original
+    records=$(_records "$target") state=$records.jtb-state backup=$records.jtb-backup
     [ -f "$state" ] && [ ! -L "$state" ] || return 1
     read -r version installed original < "$state" || return 1
     [ "$version" = v1 ] && [ -n "$installed" ] && [ -n "$original" ] || return 1
@@ -107,15 +143,15 @@ _write_state() {
     local target=$1
     shift
     echo "$*" > "$workdir/version" || return 1
-    _replace_file "$workdir/version" "$target.jtb-state"
+    _replace_file "$workdir/version" "$(_records "$target").jtb-state"
 }
 
 # Installation records "pending <new> <original> <previous>" before changing files.
 # Finish or undo an interrupted change only when every file matches that record.
 # Succeeds if it repaired something.
 _recover() {
-    local target=$1 state="$1.jtb-state" backup="$1.jtb-backup"
-    local version new original previous now saved
+    local target=$1 records state backup version new original previous now saved
+    records=$(_records "$target") state=$records.jtb-state backup=$records.jtb-backup
     [ -f "$state" ] && [ ! -L "$state" ] || return 1
     read -r version new original previous < "$state" || return 1
     now=$(_file_hash "$target") && saved=$(_file_hash "$backup") || return 1
@@ -144,10 +180,11 @@ _recover() {
 }
 
 _write_policy() {
-    local source=$1 target=$2 state="$2.jtb-state" backup="$2.jtb-backup"
-    local hash now saved original version applied=no
+    local source=$1 target=$2 records state backup hash now saved original version applied=no
+    records=$(_records "$target") state=$records.jtb-state backup=$records.jtb-backup
     hash=$(_digest "$source") || return 1
     now=$(_file_hash "$target") || { echo "Refusing to replace $target."; return 1; }
+    _move_records "$target" || return 1
     if _recover "$target"; then
         echo "Repaired an interrupted change at $target."
     fi
@@ -191,7 +228,9 @@ _write_policy() {
 }
 
 _remove_policy() {
-    local target=$1 state="$1.jtb-state" backup="$1.jtb-backup"
+    local target=$1 records state backup
+    records=$(_records "$target") state=$records.jtb-state backup=$records.jtb-backup
+    _move_records "$target" || return 1
     if _recover "$target"; then
         echo "Repaired an interrupted change at $target."
         [ -e "$state" ] || return 0
@@ -281,6 +320,7 @@ if not isinstance(data, dict) or not data or (sys.argv[2] == "firefox") != ("pol
     else
         for target in "${targets[@]}"; do
             if [ ! -e "$target" ]; then
+                _move_records "$target" || return 1
                 if _recover "$target"; then echo "Cleared an old record for $target."; fi
                 echo "No file at $target"
                 continue
