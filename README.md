@@ -80,11 +80,11 @@ This repository also includes the static site generator for [justthebrowser.com]
 With Node.js and NPM installed, you can test the site like this:
 
 ```shell
-npm install
-npx @11ty/eleventy --serve
+npm ci --ignore-scripts
+npm start
 ```
 
-The site is compiled and deployed with the `eleventy_build.yml` GitHub Action.
+The build copies Simple.css from its npm package, so visitors do not contact a CDN. The site is compiled and deployed with the `eleventy_build.yml` GitHub Action.
 
 ## Subscribe to updates
 
