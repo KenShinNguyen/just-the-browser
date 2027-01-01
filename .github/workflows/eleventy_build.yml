@@ -1,5 +1,4 @@
-# Action to build site with Eleventy and deploy to GitHub pages
-# Based on: https://dev.to/davorg/deploying-github-pages-site-with-github-workflows-3bhh
+# Checks that the Eleventy site builds. This fork does not publish it.
 
 name: Eleventy Build
 on:
@@ -7,6 +6,9 @@ on:
     branches:
       - main
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -25,22 +27,3 @@ jobs:
 
     - name: Build site
       run: npx @11ty/eleventy --input=. --output=_site
-
-    - name: Update pages artifact
-      uses: actions/upload-pages-artifact@v5.0.1
-      with:
-        path: _site/
-
-  deploy:
-    needs: build
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${\{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-    - name: Deploy to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v5
