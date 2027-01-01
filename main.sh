@@ -383,8 +383,8 @@ _menu() {
     fi
     # Firefox Flatpak
     if [ "$OS" = "Linux" ] && [ -x "$(command -v flatpak)" ] && flatpak list --app --columns=application | grep -Fxq "org.mozilla.firefox"; then
-        options+=("Firefox Flatpak: Update settings")
-        options+=("Firefox Flatpak: Remove settings")
+        options+=("Mozilla Firefox Flatpak: Update settings")
+        options+=("Mozilla Firefox Flatpak: Remove settings")
     fi
     # Brave without settings applied
     if [ "$OS" = "Darwin" ]; then
