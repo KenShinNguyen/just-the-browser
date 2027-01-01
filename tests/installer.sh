@@ -34,6 +34,25 @@ for browser in Brave "Google Chrome" Chromium "Mozilla Firefox" "Chromium Flatpa
 done
 test -z "$(find "$sandbox/etc" "$HOME" -name '*.json')"
 
+# Choose every menu entry, so a label that _apply does not know fails here.
+mkdir "$sandbox/bin"
+printf '#!/bin/sh\n[ "$1" = list ] && printf "org.chromium.Chromium\\norg.mozilla.firefox\\n" || echo x86_64\n' > "$sandbox/bin/flatpak"
+for name in google-chrome chromium firefox brave-browser; do
+    printf '#!/bin/sh\n' > "$sandbox/bin/$name"
+done
+chmod +x "$sandbox/bin"/*
+unset -f flatpak
+PATH="$sandbox/bin:$PATH" COLUMNS=1
+for action in "Update 7" "Remove 0"; do
+    numbers=$(_menu 2>&1 < /dev/null | sed -n "s/^ *\([0-9]*\)) .*: ${action% *} settings\$/\1/p" | sort -rn)
+    test "$(wc -w <<< "$numbers")" = 6
+    for number in $numbers; do
+        output=$(_menu 2>&1 <<< "$number"$'\ny\ny\n')
+        if grep -F "Action stopped" <<< "$output"; then echo "$output"; exit 1; fi
+    done
+    test "$(find "$sandbox/etc" "$HOME" -name '*.json' | wc -l)" = "${action#* }"
+done
+
 target="$sandbox/etc/firefox/policies/policies.json"
 echo custom > "$target"
 if broken=yes _apply install "Mozilla Firefox" <<< y; then exit 1; fi

@@ -72,7 +72,7 @@ Use `npm start` to preview the website.
 
 The installer scripts and manual downloads use a fixed configuration commit from this fork. Edit policy values in `policies/catalog.json` and macOS metadata in `policies/profiles.json`. Run `python3 jtb.py generate`, commit the generated files, run `npm run refresh:hashes`, then update the raw configuration URLs in both installers and the browser guides to that commit. Keep that commit reachable when merging. The quick-start commands use the scripts on `main`.
 
-The [upstream workflow](.github/workflows/upstream.yml) checks corbindavenport/main every Monday at 04:17 UTC and supports manual runs. It opens one review PR into this fork when upstream has new commits. It never merges automatically. GitHub Actions needs permission to create PRs under Settings → Actions → General → Workflow permissions. Review upstream changes in the catalog and rerun generation before merging.
+The [upstream workflow](.github/workflows/upstream.yml) checks corbindavenport/main every Monday at 04:17 UTC and supports manual runs. The run fails and lists the commits in its summary when upstream has changes that are not merged here. It never changes the repository. Port the changes into the catalog, rerun generation, and merge upstream with a merge commit. A squash merge would keep the check failing.
 
 ## Website
 
@@ -85,7 +85,7 @@ npm ci --ignore-scripts
 npm start
 ```
 
-The build copies Simple.css from its npm package, so visitors do not contact a CDN. The site is compiled and deployed with the `eleventy_build.yml` GitHub Action.
+The build copies Simple.css from its npm package, so visitors do not contact a CDN. The `eleventy_build.yml` GitHub Action checks that the site builds. This fork does not publish it.
 
 ## Subscribe to updates
 

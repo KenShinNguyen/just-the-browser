@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 concurrency: upstream-review
 
 jobs:
@@ -14,25 +13,30 @@ jobs:
     if: github.repository == 'KenShinNguyen/just-the-browser'
     runs-on: ubuntu-latest
     steps:
-      - name: Open one review for new upstream commits
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # GitHub does not link this repository to upstream as a fork, so it cannot open a PR
+      # from there. A failed run notifies the owner, and the summary lists the commits.
+      - name: Fail when upstream has commits that are not merged here
         shell: bash
         run: |
           set -euo pipefail
-          api="repos/$GITHUB_REPOSITORY"
-          head="corbindavenport:main"
-          ahead=$(gh api "$api/compare/main...$head" --jq .ahead_by)
-          if [[ "$ahead" == 0 ]]; then
-            echo "No new upstream commits."
+          git fetch --no-tags https://github.com/corbindavenport/just-the-browser.git main
+          count=$(git rev-list --count --no-merges HEAD..FETCH_HEAD)
+          if [[ "$count" == 0 ]]; then
+            echo "No new upstream commits." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          open=$(gh api "$api/pulls" --method GET -f base=main -f head="$head" -f state=open --jq length)
-          if [[ "$open" != 0 ]]; then
-            echo "The existing upstream PR already tracks this branch."
-            exit 0
-          fi
-          gh api "$api/pulls" -f head="$head" -f base=main \
-            -f title="Review upstream Just the Browser changes" \
-            -f body="Review upstream changes, port policy edits into policies/catalog.json, regenerate artifacts and update pins before merging. Check that fork-specific restore and audit behavior is preserved." \
-            --jq .html_url
+          {
+            echo "## $count upstream commit(s) to review"
+            echo
+            echo '```'
+            git log --no-merges --date=short --format='%h %ad %s' HEAD..FETCH_HEAD
+            echo '```'
+            echo
+            echo "Port policy edits into policies/catalog.json, regenerate the files and update the pins."
+            echo "Finish with a merge commit, not a squash, so that these commits count as reviewed."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::error::$count upstream commit(s) to review. See the run summary."
+          exit 1
